@@ -8,11 +8,11 @@ class ConfiguracionEvento(models.Model):
     Modelo Singleton para guardar la información global del evento.
     Solo debe existir un registro en la base de datos.
     """
-    titulo_evento = models.CharField(max_length=200, default="Fiesta de Graduación")
+    titulo_evento = models.CharField(max_length=200, default="Cóctel de Celebración")
     fecha = models.DateField(verbose_name="Fecha del evento")
     hora = models.TimeField(verbose_name="Hora del evento")
     lugar = models.CharField(max_length=255, verbose_name="Lugar / Dirección")
-    organizador = models.CharField(max_length=150, default="Instituto Ameyali", verbose_name="Nombre del organizador/instituto")
+    organizador = models.CharField(max_length=150, default="Celebración de Titulación", verbose_name="Nombre del organizador/motivo")
 
     class Meta:
         verbose_name = "Configuración del Evento"
@@ -31,9 +31,11 @@ class ConfiguracionEvento(models.Model):
         obj, _ = cls.objects.get_or_create(
             pk=1,
             defaults={
-                'fecha': timezone.localdate(),
-                'hora': datetime.time(20, 0),
+                'titulo_evento': 'Cóctel de Celebración',
+                'fecha': datetime.date(2026, 12, 15),
+                'hora': datetime.time(19, 30),
                 'lugar': 'Por definir',
+                'organizador': 'Celebración de Titulación',
             },
         )
         return obj

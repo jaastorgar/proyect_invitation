@@ -217,7 +217,7 @@ function copiarLink(token) {
 
 function compartirWhatsapp(nombre, token) {
     const url = `${window.location.origin}/invitacion/${encodeURIComponent(token)}/`;
-    const mensaje = `Hola ${nombre}, estás invitado a mi titulación en Ingeniería en Informática. \n\nPor favor, confirma tu asistencia aquí: ${url}`;
+    const mensaje = `Hola ${nombre}, te invito a mi Cóctel de Celebración el 15 de diciembre a las 19:30 hrs.\n\nPor favor, confirma tu asistencia aquí: ${url}`;
     const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(mensaje)}`;
     window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
 }

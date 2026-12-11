@@ -1,3 +1,4 @@
+import datetime
 import json
 from django.contrib.admin.sites import AdminSite
 from django.contrib.auth import get_user_model
@@ -12,8 +13,9 @@ class ConfiguracionEventoTests(TestCase):
         self.assertEqual(ConfiguracionEvento.objects.count(), 0)
         config = ConfiguracionEvento.load()
         self.assertEqual(config.pk, 1)
-        self.assertIsNotNone(config.fecha)
-        self.assertIsNotNone(config.hora)
+        self.assertEqual(config.titulo_evento, 'Cóctel de Celebración')
+        self.assertEqual(config.fecha, datetime.date(2026, 12, 15))
+        self.assertEqual(config.hora, datetime.time(19, 30))
         self.assertTrue(config.lugar)
         self.assertEqual(ConfiguracionEvento.load().pk, 1)
         self.assertEqual(ConfiguracionEvento.objects.count(), 1)
@@ -61,7 +63,7 @@ class ConfiguracionEventoTests(TestCase):
         RespuestaRSVP.objects.create(invitacion=inv, estado='RECHAZADO')
         res = self.client.get(reverse('invitacion_personalizada', args=[inv.token]))
         self.assertEqual(res.status_code, 200)
-        self.assertNotContains(res, '¡Nos vemos en esta noche inolvidable!')
+        self.assertNotContains(res, '¡Nos vemos para brindar juntos!')
         self.assertContains(res, 'Agradecemos mucho que nos hayas avisado')
 
 
