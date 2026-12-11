@@ -823,6 +823,87 @@ body {
     gap: 5px;
 }
 
+.toggle-acomp-btn {
+    background: var(--cream);
+    border: 1px solid var(--gray-light);
+    color: var(--gray);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+}
+
+.toggle-acomp-btn:hover {
+    border-color: var(--gold);
+    color: var(--gold-dark);
+}
+
+.toggle-acomp-btn.enabled {
+    background: rgba(212, 175, 55, 0.14);
+    border-color: rgba(212, 175, 55, 0.55);
+    color: var(--gold-dark);
+}
+
+.toggle-acomp-btn.enabled:hover {
+    background: var(--gold);
+    color: var(--white);
+}
+
+/* Checkbox card en crear invitación */
+.checkbox-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 2px solid var(--gray-light);
+    border-radius: 10px;
+    background: var(--cream);
+    cursor: pointer;
+    transition: border-color 0.25s ease, background 0.25s ease;
+}
+
+.checkbox-card:hover {
+    border-color: var(--gold);
+    background: var(--white);
+}
+
+.checkbox-card input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    accent-color: var(--gold-dark);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.checkbox-card-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.checkbox-card-text strong {
+    font-size: 0.92rem;
+    color: var(--black);
+}
+
+.checkbox-card-text strong i {
+    color: var(--gold-dark);
+    margin-right: 4px;
+}
+
+.checkbox-card-text small {
+    font-size: 0.8rem;
+    color: var(--gray);
+    line-height: 1.4;
+}
+
 /* Botones de Acción */
 .action-btn {
     background: var(--white);
@@ -1063,5 +1144,792 @@ body {
     .institute-text {
         font-size: 0.8rem;
         letter-spacing: 2px;
+    }
+}
+
+/* =========================================
+   GALA NOCTURNA - CARTA DE INVITACIÓN
+   ========================================= */
+body.gala-page {
+    --gala-bg-deep: #050a16;
+    --gala-bg-mid: #0c1630;
+    --gala-card-top: #101b36;
+    --gala-card-bot: #080f22;
+    --gala-surface: rgba(255, 255, 255, 0.035);
+    --gala-surface-hover: rgba(212, 175, 55, 0.09);
+    --gala-border: rgba(212, 175, 55, 0.28);
+    --gala-border-strong: rgba(235, 206, 128, 0.55);
+    --gala-ivory: #f8f5ee;
+    --gala-muted: #b6c0d4;
+    --gala-champagne: #e8cf86;
+    --gala-gold: #d4af37;
+    --gala-gold-deep: #9c741a;
+    --gala-serif: 'Cormorant Garamond', Georgia, serif;
+
+    background: radial-gradient(ellipse at top, #132247 0%, var(--gala-bg-mid) 40%, var(--gala-bg-deep) 100%);
+    color: var(--gala-ivory);
+    min-height: 100vh;
+    padding: 36px 16px 48px;
+    position: relative;
+    overflow-x: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Fondo estelar y destellos */
+.gala-backdrop {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+}
+
+.gala-glow {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.24;
+}
+
+.gala-glow-top {
+    width: 420px;
+    height: 420px;
+    top: -140px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: radial-gradient(circle, rgba(212, 175, 55, 0.55), transparent 70%);
+}
+
+.gala-glow-bottom {
+    width: 520px;
+    height: 360px;
+    bottom: -160px;
+    right: -80px;
+    background: radial-gradient(circle, rgba(45, 92, 190, 0.45), transparent 70%);
+}
+
+.gala-sparkle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--gala-champagne);
+    box-shadow: 0 0 10px 2px rgba(232, 207, 134, 0.55);
+    opacity: 0.25;
+    animation: galaTwinkle 4.5s ease-in-out infinite;
+}
+
+.gala-sparkle.s1 { top: 10%; left: 14%; animation-delay: 0s; }
+.gala-sparkle.s2 { top: 18%; right: 16%; width: 5px; height: 5px; animation-delay: 0.9s; }
+.gala-sparkle.s3 { top: 38%; left: 8%; width: 3px; height: 3px; animation-delay: 1.7s; }
+.gala-sparkle.s4 { top: 52%; right: 9%; animation-delay: 2.3s; }
+.gala-sparkle.s5 { bottom: 26%; left: 12%; width: 5px; height: 5px; animation-delay: 1.2s; }
+.gala-sparkle.s6 { bottom: 16%; right: 18%; width: 3px; height: 3px; animation-delay: 2.9s; }
+.gala-sparkle.s7 { top: 72%; left: 22%; width: 3px; height: 3px; animation-delay: 0.5s; }
+.gala-sparkle.s8 { top: 28%; right: 24%; width: 3px; height: 3px; animation-delay: 3.4s; }
+
+@keyframes galaTwinkle {
+    0%, 100% { opacity: 0.2; transform: scale(0.85); }
+    50% { opacity: 0.9; transform: scale(1.35); }
+}
+
+/* Contenedor y tarjeta */
+.gala-wrapper {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 620px;
+    margin: 0 auto;
+    animation: galaReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes galaReveal {
+    from { opacity: 0; transform: translateY(22px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.gala-card {
+    position: relative;
+    background: linear-gradient(165deg, var(--gala-card-top) 0%, #0b142a 52%, var(--gala-card-bot) 100%);
+    border: 1px solid var(--gala-border);
+    border-radius: 24px;
+    padding: 54px 44px 42px;
+    text-align: center;
+    box-shadow:
+        0 30px 80px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+        0 0 45px rgba(212, 175, 55, 0.08);
+    overflow: hidden;
+}
+
+.gala-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 12%;
+    right: 12%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gala-champagne), var(--gala-gold), var(--gala-champagne), transparent);
+    opacity: 0.85;
+}
+
+/* Marco interior ornamental */
+.gala-frame {
+    position: absolute;
+    inset: 14px;
+    border: 1px solid rgba(212, 175, 55, 0.16);
+    border-radius: 16px;
+    pointer-events: none;
+}
+
+.gala-corner {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border-color: var(--gala-gold);
+    border-style: solid;
+    opacity: 0.7;
+}
+
+.gala-corner.tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; border-top-left-radius: 12px; }
+.gala-corner.tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; border-top-right-radius: 12px; }
+.gala-corner.bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; border-bottom-left-radius: 12px; }
+.gala-corner.br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; border-bottom-right-radius: 12px; }
+
+/* Emblema */
+.gala-crest {
+    width: 144px;
+    height: 80px;
+    margin: 0 auto 14px;
+    animation: float 4s ease-in-out infinite;
+}
+
+.gala-crest-svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 6px 18px rgba(212, 175, 55, 0.25));
+}
+
+/* Tipografía de cabecera */
+.gala-eyebrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 3.2px;
+    text-transform: uppercase;
+    color: var(--gala-champagne);
+    margin-bottom: 14px;
+}
+
+.gala-line {
+    width: 34px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gala-gold), transparent);
+}
+
+.gala-kicker {
+    font-family: var(--gala-serif);
+    font-style: italic;
+    font-size: 1.18rem;
+    color: var(--gala-muted);
+    margin-bottom: 8px;
+}
+
+.gala-guest-highlight {
+    display: inline-block;
+    padding: 6px 22px;
+    margin-bottom: 14px;
+    border-top: 1px solid rgba(212, 175, 55, 0.25);
+    border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+    background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.08), transparent);
+}
+
+.gala-guest-name {
+    font-family: var(--gala-serif);
+    font-size: 1.65rem;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    color: var(--gala-ivory);
+}
+
+.gala-allowance-wrap {
+    margin-bottom: 12px;
+}
+
+.gala-allowance-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.4px;
+    color: var(--gala-muted);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.gala-allowance-badge i {
+    color: var(--gala-gold);
+}
+
+.gala-allowance-badge.has-plus-one {
+    color: var(--gala-champagne);
+    background: rgba(212, 175, 55, 0.1);
+    border-color: rgba(212, 175, 55, 0.35);
+}
+
+.gala-title {
+    font-family: var(--font-script);
+    font-size: clamp(3rem, 8vw, 4.5rem);
+    font-weight: 400;
+    line-height: 1.12;
+    margin: 6px 0 18px;
+    background: linear-gradient(135deg, #fbf0c9 0%, #e4c15a 42%, #b98a22 72%, #f4df9b 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 4px 14px rgba(212, 175, 55, 0.18));
+}
+
+.gala-title-compact {
+    font-size: clamp(2.5rem, 7vw, 3.6rem);
+    margin-bottom: 22px;
+}
+
+.gala-lead {
+    font-size: 0.98rem;
+    line-height: 1.7;
+    color: var(--gala-muted);
+    max-width: 460px;
+    margin: 0 auto 28px;
+    font-weight: 300;
+}
+
+.gala-lead strong {
+    display: block;
+    margin-top: 4px;
+    color: var(--gala-ivory);
+    font-weight: 500;
+}
+
+/* Cuenta regresiva en vivo */
+.gala-countdown {
+    margin: 0 auto 26px;
+    padding: 18px 16px 20px;
+    background: rgba(5, 10, 24, 0.55);
+    border: 1px solid rgba(212, 175, 55, 0.24);
+    border-radius: 16px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.gala-countdown-label {
+    font-size: 0.72rem;
+    letter-spacing: 2.6px;
+    text-transform: uppercase;
+    color: var(--gala-champagne);
+    margin-bottom: 14px;
+    font-weight: 600;
+}
+
+.gala-countdown-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.gala-time-box {
+    background: linear-gradient(180deg, rgba(212, 175, 55, 0.09) 0%, rgba(16, 27, 54, 0.65) 100%);
+    border: 1px solid rgba(212, 175, 55, 0.22);
+    border-radius: 12px;
+    padding: 12px 6px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.gala-time-num {
+    font-family: var(--gala-serif);
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--gala-ivory);
+    font-variant-numeric: tabular-nums;
+}
+
+.gala-time-unit {
+    font-size: 0.68rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--gala-champagne);
+    opacity: 0.88;
+}
+
+.gala-countdown-live {
+    font-family: var(--gala-serif);
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--gala-champagne);
+    padding: 6px 0;
+}
+
+/* Detalles del evento */
+.gala-details-card {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 16px 18px;
+    align-items: center;
+    padding: 20px 22px;
+    background: var(--gala-surface);
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-radius: 16px;
+    margin-bottom: 8px;
+}
+
+.gala-details-compact {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 18px;
+    margin-bottom: 22px;
+    font-size: 0.94rem;
+}
+
+.gala-details-compact .gala-detail-col {
+    flex-direction: row;
+    justify-content: center;
+    gap: 8px;
+    color: var(--gala-ivory);
+}
+
+.gala-details-compact i {
+    color: var(--gala-gold);
+}
+
+.gala-detail-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+.gala-detail-full {
+    grid-column: 1 / -1;
+    padding-top: 14px;
+    border-top: 1px solid rgba(212, 175, 55, 0.16);
+}
+
+.gala-detail-divider {
+    width: 1px;
+    height: 36px;
+    background: linear-gradient(180deg, transparent, rgba(212, 175, 55, 0.45), transparent);
+}
+
+.gala-detail-label {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--gala-champagne);
+    opacity: 0.85;
+}
+
+.gala-detail-value {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: var(--gala-serif);
+    font-size: 1.18rem;
+    font-weight: 600;
+    color: var(--gala-ivory);
+}
+
+.gala-detail-value i {
+    color: var(--gala-gold);
+    font-size: 0.95rem;
+}
+
+/* Separador ornamental */
+.gala-ornament {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin: 28px 0 26px;
+}
+
+.gala-ornament-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.42), transparent);
+}
+
+.gala-diamond {
+    width: 8px;
+    height: 8px;
+    background: var(--gala-gold);
+    transform: rotate(45deg);
+    box-shadow: 0 0 12px rgba(212, 175, 55, 0.6);
+}
+
+/* Sección RSVP Gala */
+.gala-rsvp-title {
+    font-family: var(--gala-serif);
+    font-size: 1.95rem;
+    font-weight: 600;
+    color: var(--gala-ivory);
+    margin-bottom: 6px;
+}
+
+.gala-rsvp-subtitle {
+    font-size: 0.88rem;
+    color: var(--gala-muted);
+    margin-bottom: 24px;
+}
+
+.gala-form-group {
+    text-align: left;
+    margin-bottom: 20px;
+}
+
+.gala-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+}
+
+.gala-form-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--gala-champagne);
+    margin-bottom: 10px;
+}
+
+.gala-form-label i {
+    color: var(--gala-gold);
+}
+
+.gala-char-counter {
+    font-size: 0.75rem;
+    color: var(--gala-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.gala-choice-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.gala-choice-btn {
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(212, 175, 55, 0.28);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--gala-ivory);
+    font-family: var(--font-sans);
+    font-size: 0.94rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.2s ease, border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
+}
+
+.gala-choice-btn:hover {
+    transform: translateY(-2px);
+    border-color: var(--gala-border-strong);
+    background: var(--gala-surface-hover);
+}
+
+.gala-choice-btn:focus-visible,
+.gala-stepper-btn:focus-visible,
+.gala-input:focus-visible,
+.gala-submit-btn:focus-visible {
+    outline: 2px solid var(--gala-champagne);
+    outline-offset: 2px;
+}
+
+.gala-choice-yes.active,
+.gala-choice-alt.active {
+    background: linear-gradient(135deg, #e7c86b 0%, #c89b2b 100%);
+    border-color: #f3de9b;
+    color: #091022;
+    box-shadow: 0 8px 24px rgba(212, 175, 55, 0.34);
+}
+
+.gala-choice-no.active {
+    background: rgba(148, 163, 184, 0.2);
+    border-color: rgba(203, 213, 225, 0.65);
+    color: var(--gala-ivory);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+}
+
+.gala-conditional {
+    animation: slideDown 0.35s ease-out;
+}
+
+/* Stepper e inputs */
+.gala-stepper {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+}
+
+.gala-stepper-btn {
+    width: 48px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--gala-champagne);
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.gala-stepper-btn:hover {
+    background: rgba(212, 175, 55, 0.16);
+    border-color: var(--gala-gold);
+}
+
+.gala-input {
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: 10px;
+    border: 1px solid rgba(212, 175, 55, 0.26);
+    background: rgba(5, 10, 24, 0.65);
+    color: var(--gala-ivory);
+    font-family: var(--font-sans);
+    font-size: 0.98rem;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.gala-input::placeholder {
+    color: rgba(182, 192, 212, 0.55);
+}
+
+.gala-input:focus {
+    outline: none;
+    border-color: var(--gala-gold);
+    background: rgba(5, 10, 24, 0.88);
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.16);
+}
+
+.gala-stepper-input {
+    text-align: center;
+    font-weight: 700;
+    font-size: 1.1rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.gala-textarea {
+    resize: vertical;
+    min-height: 88px;
+}
+
+/* Botón confirmar */
+.gala-submit-btn {
+    width: 100%;
+    padding: 16px 20px;
+    margin-top: 8px;
+    border: 1px solid rgba(247, 231, 180, 0.65);
+    border-radius: 12px;
+    background: linear-gradient(135deg, #f0d788 0%, #d4af37 50%, #b5861e 100%);
+    color: #081022;
+    font-family: var(--font-sans);
+    font-size: 0.98rem;
+    font-weight: 700;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-shadow: 0 10px 28px rgba(212, 175, 55, 0.32);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+}
+
+.gala-submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 34px rgba(212, 175, 55, 0.45);
+    filter: brightness(1.04);
+}
+
+.gala-submit-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Vista de respuesta registrada */
+.gala-status-panel {
+    margin: 0 auto 24px;
+    padding: 22px 20px;
+    border-radius: 16px;
+    background: rgba(5, 10, 24, 0.52);
+    border: 1px solid rgba(212, 175, 55, 0.26);
+}
+
+.gala-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+}
+
+.gala-status-pill.is-confirmed {
+    background: rgba(39, 174, 96, 0.16);
+    border: 1px solid rgba(74, 222, 128, 0.45);
+    color: #86efac;
+}
+
+.gala-status-pill.is-declined {
+    background: rgba(148, 163, 184, 0.16);
+    border: 1px solid rgba(203, 213, 225, 0.35);
+    color: #e2e8f0;
+}
+
+.gala-status-meta {
+    margin-top: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--gala-champagne);
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.gala-saved-quote {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(212, 175, 55, 0.16);
+    font-family: var(--gala-serif);
+    font-style: italic;
+    font-size: 1.12rem;
+    color: var(--gala-muted);
+}
+
+.gala-signoff {
+    font-family: var(--font-script);
+    font-size: 2.15rem;
+    color: var(--gala-champagne);
+    margin-top: 6px;
+}
+
+.gala-decline-note {
+    font-size: 0.96rem;
+    line-height: 1.65;
+    color: var(--gala-muted);
+    max-width: 420px;
+    margin: 0 auto 8px;
+}
+
+/* Pie decorativo */
+.gala-footer {
+    margin-top: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: var(--gala-gold);
+    opacity: 0.7;
+}
+
+.gala-footer-dot {
+    width: 28px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gala-gold), transparent);
+}
+
+.gala-footer-star {
+    font-size: 0.85rem;
+}
+
+/* Toast en modo Gala */
+body.gala-page #status-msg {
+    background: #101b36;
+    border: 1px solid var(--gala-border-strong);
+    color: var(--gala-ivory);
+}
+
+body.gala-page #status-msg.error {
+    background: #7f1d1d;
+    border-color: #f87171;
+    color: #fef2f2;
+}
+
+body.gala-page #status-msg.success {
+    background: linear-gradient(135deg, #f0d788, #d4af37);
+    color: #091022;
+}
+
+/* Responsive Gala Nocturna */
+@media (max-width: 600px) {
+    body.gala-page {
+        padding: 18px 12px 32px;
+    }
+
+    .gala-card {
+        padding: 40px 22px 32px;
+        border-radius: 20px;
+    }
+
+    .gala-frame {
+        inset: 10px;
+    }
+
+    .gala-details-card {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        padding: 16px;
+    }
+
+    .gala-detail-divider {
+        display: none;
+    }
+
+    .gala-details-compact {
+        grid-template-columns: 1fr;
+    }
+
+    .gala-countdown-grid {
+        gap: 8px;
+    }
+
+    .gala-time-num {
+        font-size: 1.55rem;
+    }
+
+    .gala-choice-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gala-sparkle,
+    .gala-crest,
+    .gala-wrapper,
+    .gala-conditional {
+        animation: none !important;
     }
 }

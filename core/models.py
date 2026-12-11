@@ -66,6 +66,10 @@ class Invitacion(models.Model):
         default=True,
         verbose_name='Invitación Activa'
     )
+    puede_llevar_acompanante = models.BooleanField(
+        default=False,
+        verbose_name='¿Puede llevar acompañante (+1)?'
+    )
 
     class Meta:
         verbose_name = 'Invitación'

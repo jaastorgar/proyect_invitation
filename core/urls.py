@@ -7,5 +7,6 @@ urlpatterns = [
     path('api/responder/<uuid:token>/', views.responder_rsvp, name='responder_rsvp'),
     path('dashboard/', views.dashboard_view, name='dashboard'),
     path('api/dashboard/', views.dashboard_api_view, name='dashboard_api'),
+    path('api/invitacion/<uuid:token>/acompanante/', views.toggle_acompanante_view, name='toggle_acompanante'),
     path('crear-invitacion/', views.crear_invitacion_view, name='crear_invitacion'),
 ]

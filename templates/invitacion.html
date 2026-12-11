@@ -4,12 +4,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Invitación - {{ invitacion.nombre_invitado }}</title>
+    <title>Invitación — {{ invitacion.nombre_invitado }}</title>
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -17,176 +17,309 @@
     <!-- CSS -->
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
-<body>
+<body class="gala-page">
 
-    <div class="invitation-container">
-        <!-- Confeti decorativo -->
-        <div class="confetti confetti-1"></div>
-        <div class="confetti confetti-2"></div>
-        <div class="confetti confetti-3"></div>
-        <div class="confetti confetti-4"></div>
-        <div class="confetti confetti-5"></div>
+    <!-- Fondo estelar decorativo -->
+    <div class="gala-backdrop" aria-hidden="true">
+        <div class="gala-glow gala-glow-top"></div>
+        <div class="gala-glow gala-glow-bottom"></div>
+        <span class="gala-sparkle s1"></span>
+        <span class="gala-sparkle s2"></span>
+        <span class="gala-sparkle s3"></span>
+        <span class="gala-sparkle s4"></span>
+        <span class="gala-sparkle s5"></span>
+        <span class="gala-sparkle s6"></span>
+        <span class="gala-sparkle s7"></span>
+        <span class="gala-sparkle s8"></span>
+    </div>
 
-        <div class="invitation-card">
+    <main class="gala-wrapper">
+        <article class="gala-card">
+            <!-- Marco ornamental con esquinas doradas -->
+            <div class="gala-frame" aria-hidden="true">
+                <span class="gala-corner tl"></span>
+                <span class="gala-corner tr"></span>
+                <span class="gala-corner bl"></span>
+                <span class="gala-corner br"></span>
+            </div>
+
+            <!-- Emblema superior -->
+            <div class="gala-crest" aria-hidden="true">
+                <svg viewBox="0 0 180 100" xmlns="http://www.w3.org/2000/svg" class="gala-crest-svg">
+                    <defs>
+                        <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#f7e7b4"/>
+                            <stop offset="45%" stop-color="#d4af37"/>
+                            <stop offset="100%" stop-color="#9e761d"/>
+                        </linearGradient>
+                    </defs>
+                    <!-- Rayos sutiles -->
+                    <line x1="90" y1="6" x2="90" y2="16" stroke="url(#goldGrad)" stroke-width="1.4" stroke-linecap="round" opacity="0.75"/>
+                    <line x1="62" y1="12" x2="67" y2="20" stroke="url(#goldGrad)" stroke-width="1.2" stroke-linecap="round" opacity="0.55"/>
+                    <line x1="118" y1="12" x2="113" y2="20" stroke="url(#goldGrad)" stroke-width="1.2" stroke-linecap="round" opacity="0.55"/>
+                    <!-- Birrete estilizado -->
+                    <polygon points="90,22 152,46 90,70 28,46" fill="#132244" stroke="url(#goldGrad)" stroke-width="2"/>
+                    <polygon points="90,22 152,46 90,46 28,46" fill="rgba(212,175,55,0.14)"/>
+                    <path d="M52,56 L52,72 C52,80 128,80 128,72 L128,56" fill="none" stroke="url(#goldGrad)" stroke-width="1.8"/>
+                    <!-- Borla dorada -->
+                    <line x1="90" y1="46" x2="144" y2="54" stroke="url(#goldGrad)" stroke-width="1.6"/>
+                    <line x1="144" y1="54" x2="146" y2="79" stroke="url(#goldGrad)" stroke-width="1.8"/>
+                    <circle cx="146" cy="83" r="4.5" fill="url(#goldGrad)"/>
+                    <circle cx="90" cy="46" r="2.8" fill="#f7e7b4"/>
+                </svg>
+            </div>
 
             {% if respuesta %}
                 <!-- Estado: Ya respondió -->
-                <div class="response-view">
-                    <div class="graduation-cap-icon">
-                        <i class="fa-solid fa-graduation-cap"></i>
-                    </div>
+                <section class="gala-response-view" aria-live="polite">
+                    <p class="gala-eyebrow">
+                        <span class="gala-line"></span>
+                        <span>{{ config_evento.organizador|default:"INSTITUTO AMEYALI" }}</span>
+                        <span class="gala-line"></span>
+                    </p>
 
-                    <p class="institute-text">¡GRACIAS {{ invitacion.nombre_invitado|upper }}!</p>
+                    <p class="gala-kicker">Gracias, {{ invitacion.nombre_invitado }}</p>
+                    <h1 class="gala-title gala-title-compact">Tu respuesta fue registrada</h1>
 
-                    <h1 class="script-title">Tu respuesta fue registrada</h1>
-
-                    <div class="response-details">
-                        <div class="response-item">
-                            <i class="fa-solid {% if respuesta.estado == 'CONFIRMADO' %}fa-check-circle text-gold{% else %}fa-times-circle text-dark{% endif %}"></i>
-                            <span>{{ respuesta.get_estado_display }}</span>
+                    <div class="gala-status-panel">
+                        <div class="gala-status-row">
+                            <span class="gala-status-pill {% if respuesta.estado == 'CONFIRMADO' %}is-confirmed{% else %}is-declined{% endif %}">
+                                <i class="fa-solid {% if respuesta.estado == 'CONFIRMADO' %}fa-circle-check{% else %}fa-circle-xmark{% endif %}"></i>
+                                {{ respuesta.get_estado_display }}
+                            </span>
                         </div>
+
                         {% if respuesta.estado == 'CONFIRMADO' and respuesta.lleva_acompanantes %}
-                        <div class="response-item">
-                            <i class="fa-solid fa-user-group text-gold"></i>
-                            <span>{{ respuesta.cantidad_acompanantes }} acompañante(s)</span>
+                        <div class="gala-status-meta">
+                            <i class="fa-solid fa-user-group"></i>
+                            <span>{{ respuesta.cantidad_acompanantes }} acompañante(s) confirmado(s)</span>
                         </div>
+                        {% endif %}
+
+                        {% if respuesta.mensaje %}
+                        <blockquote class="gala-saved-quote">
+                            “{{ respuesta.mensaje }}”
+                        </blockquote>
                         {% endif %}
                     </div>
 
-                    <p class="celebration-text">¡Nos vemos en la celebración! 🎓</p>
-                </div>
+                    {% if respuesta.estado == 'CONFIRMADO' %}
+                        <!-- Cuenta regresiva también para el invitado confirmado -->
+                        <div id="gala-countdown" class="gala-countdown" data-event-iso="{{ event_iso }}" aria-label="Cuenta regresiva para el evento">
+                            <p class="gala-countdown-label">Faltan para la gran noche</p>
+                            <div class="gala-countdown-grid">
+                                <div class="gala-time-box">
+                                    <span class="gala-time-num" id="cd-days">00</span>
+                                    <span class="gala-time-unit">Días</span>
+                                </div>
+                                <div class="gala-time-box">
+                                    <span class="gala-time-num" id="cd-hours">00</span>
+                                    <span class="gala-time-unit">Horas</span>
+                                </div>
+                                <div class="gala-time-box">
+                                    <span class="gala-time-num" id="cd-minutes">00</span>
+                                    <span class="gala-time-unit">Min</span>
+                                </div>
+                                <div class="gala-time-box">
+                                    <span class="gala-time-num" id="cd-seconds">00</span>
+                                    <span class="gala-time-unit">Seg</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="gala-details-card gala-details-compact">
+                            <div class="gala-detail-col">
+                                <i class="fa-regular fa-calendar"></i>
+                                <span>{{ config_evento.fecha|date:"d \d\e F \d\e Y" }}</span>
+                            </div>
+                            <div class="gala-detail-col">
+                                <i class="fa-regular fa-clock"></i>
+                                <span>{{ config_evento.hora|time:"H:i" }} hrs.</span>
+                            </div>
+                            <div class="gala-detail-col gala-detail-full">
+                                <i class="fa-solid fa-location-dot"></i>
+                                <span>{{ config_evento.lugar }}</span>
+                            </div>
+                        </div>
+
+                        <p class="gala-signoff">¡Nos vemos en esta noche inolvidable!</p>
+                    {% else %}
+                        <p class="gala-decline-note">
+                            Agradecemos mucho que nos hayas avisado. Te tendremos muy presente en nuestra celebración.
+                        </p>
+                    {% endif %}
+                </section>
 
             {% else %}
-                <!-- Estado: Formulario de respuesta -->
-                <div class="header-section">
-                    <!-- Birrete de graduación SVG -->
-                    <div class="graduation-cap">
-                        <svg viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg">
-                            <polygon points="100,10 180,45 100,80 20,45" fill="#1a1a1a"/>
-                            <polygon points="100,10 180,45 100,45 20,45" fill="#2d2d2d"/>
-                            <line x1="20" y1="45" x2="180" y2="45" stroke="#d4af37" stroke-width="3"/>
-                            <line x1="180" y1="45" x2="185" y2="75" stroke="#d4af37" stroke-width="2"/>
-                            <circle cx="185" cy="80" r="6" fill="#d4af37"/>
-                        </svg>
-                    </div>
-
-                    <p class="institute-text">{{ config_evento.organizador|default:"INSTITUTO AMEYALI" }}<br>TE INVITA:</p>
-
-                    <h1 class="script-title">{{ config_evento.titulo_evento|default:"Fiesta de Graduación" }}</h1>
-
-                    <p class="description-text">
-                        Después de tanto esfuerzo, toca celebrar.<br>
-                        <strong>¡Acompáñanos!</strong>
+                <!-- Estado: Invitación + Formulario RSVP -->
+                <header class="gala-header">
+                    <p class="gala-eyebrow">
+                        <span class="gala-line"></span>
+                        <span>{{ config_evento.organizador|default:"INSTITUTO AMEYALI" }}</span>
+                        <span class="gala-line"></span>
                     </p>
 
-                    <!-- Detalles dinámicos del evento -->
-                    <div class="event-details">
-                        <div class="detail-item">
-                            <i class="fa-regular fa-calendar"></i>
-                            <span>{{ config_evento.fecha|date:"d \d\e F \d\e Y" }}</span>
-                        </div>
-                        <div class="detail-separator">|</div>
-                        <div class="detail-item">
-                            <i class="fa-regular fa-clock"></i>
-                            <span>{{ config_evento.hora|time:"H:i" }} hrs.</span>
+                    <p class="gala-kicker">Tiene el honor de invitar a</p>
+
+                    <div class="gala-guest-highlight">
+                        <span class="gala-guest-name">{{ invitacion.nombre_invitado }}</span>
+                    </div>
+
+                    <div class="gala-allowance-wrap">
+                        <span class="gala-allowance-badge {% if invitacion.puede_llevar_acompanante %}has-plus-one{% endif %}">
+                            <i class="fa-solid {% if invitacion.puede_llevar_acompanante %}fa-user-group{% else %}fa-user{% endif %}"></i>
+                            {% if invitacion.puede_llevar_acompanante %}
+                                Invitación válida para 2 personas (tú + 1 acompañante)
+                            {% else %}
+                                Invitación personal (1 persona)
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <h1 class="gala-title">{{ config_evento.titulo_evento|default:"Fiesta de Graduación" }}</h1>
+
+                    <p class="gala-lead">
+                        Después de tanto esfuerzo y dedicación, llega el momento de celebrar bajo las estrellas.
+                        <strong>Será un honor contar con tu presencia.</strong>
+                    </p>
+
+                    <!-- Cuenta regresiva en vivo -->
+                    <div id="gala-countdown" class="gala-countdown" data-event-iso="{{ event_iso }}" aria-label="Cuenta regresiva para el evento">
+                        <p class="gala-countdown-label">Cuenta regresiva</p>
+                        <div class="gala-countdown-grid">
+                            <div class="gala-time-box">
+                                <span class="gala-time-num" id="cd-days">00</span>
+                                <span class="gala-time-unit">Días</span>
+                            </div>
+                            <div class="gala-time-box">
+                                <span class="gala-time-num" id="cd-hours">00</span>
+                                <span class="gala-time-unit">Horas</span>
+                            </div>
+                            <div class="gala-time-box">
+                                <span class="gala-time-num" id="cd-minutes">00</span>
+                                <span class="gala-time-unit">Min</span>
+                            </div>
+                            <div class="gala-time-box">
+                                <span class="gala-time-num" id="cd-seconds">00</span>
+                                <span class="gala-time-unit">Seg</span>
+                            </div>
                         </div>
                     </div>
 
-                    <p class="location-text">
-                        <i class="fa-solid fa-location-dot"></i>
-                        {{ config_evento.lugar }}
-                    </p>
+                    <!-- Detalles del evento -->
+                    <div class="gala-details-card">
+                        <div class="gala-detail-col">
+                            <span class="gala-detail-label">Fecha</span>
+                            <div class="gala-detail-value">
+                                <i class="fa-regular fa-calendar"></i>
+                                <span>{{ config_evento.fecha|date:"d \d\e F \d\e Y" }}</span>
+                            </div>
+                        </div>
+                        <div class="gala-detail-divider" aria-hidden="true"></div>
+                        <div class="gala-detail-col">
+                            <span class="gala-detail-label">Hora</span>
+                            <div class="gala-detail-value">
+                                <i class="fa-regular fa-clock"></i>
+                                <span>{{ config_evento.hora|time:"H:i" }} hrs.</span>
+                            </div>
+                        </div>
+                        <div class="gala-detail-col gala-detail-full">
+                            <span class="gala-detail-label">Lugar</span>
+                            <div class="gala-detail-value">
+                                <i class="fa-solid fa-location-dot"></i>
+                                <span>{{ config_evento.lugar }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Separador ornamental -->
+                <div class="gala-ornament" aria-hidden="true">
+                    <span class="gala-ornament-line"></span>
+                    <span class="gala-diamond"></span>
+                    <span class="gala-ornament-line"></span>
                 </div>
 
                 <!-- Formulario RSVP -->
-                <div class="rsvp-section">
-                    <h2 class="rsvp-title">Confirma tu Asistencia</h2>
-                    <p class="rsvp-subtitle">Por favor, responde antes del evento</p>
+                <section class="gala-rsvp">
+                    <h2 class="gala-rsvp-title">Confirma tu Asistencia</h2>
+                    <p class="gala-rsvp-subtitle">Por favor, indícanos si podrás acompañarnos</p>
 
-                    <form id="rsvpForm">
+                    <form id="rsvpForm" data-permite-acompanante="{% if invitacion.puede_llevar_acompanante %}true{% else %}false{% endif %}" novalidate>
                         <input type="hidden" id="csrf-token" value="{{ csrf_token }}">
                         <input type="hidden" id="token" value="{{ invitacion.token }}">
 
-                        <!-- Nombre del invitado (solo lectura) -->
-                        <div class="form-group">
-                            <label class="form-label">
-                                <i class="fa-regular fa-user"></i> Invitado
-                            </label>
-                            <input type="text" value="{{ invitacion.nombre_invitado }}" readonly class="form-input readonly"/>
-                        </div>
-
                         <!-- Pregunta: ¿Asistirá? -->
-                        <div class="form-group question-block">
-                            <label class="form-label">
-                                <i class="fa-solid fa-circle-question"></i>
+                        <div class="gala-form-group">
+                            <label class="gala-form-label">
+                                <i class="fa-solid fa-champagne-glasses"></i>
                                 ¿Podrás asistir a la celebración?
                             </label>
-                            <div class="btn-group">
-                                <button type="button" class="btn-rsvp btn-yes" id="btn-si" onclick="seleccionarAsistencia(true)">
-                                    <i class="fa-solid fa-check"></i> Sí, asistiré
+                            <div class="gala-choice-grid">
+                                <button type="button" class="gala-choice-btn gala-choice-yes" id="btn-si" aria-pressed="false" onclick="seleccionarAsistencia(true)">
+                                    <i class="fa-solid fa-check"></i>
+                                    <span>Sí, asistiré</span>
                                 </button>
-                                <button type="button" class="btn-rsvp btn-no" id="btn-no" onclick="seleccionarAsistencia(false)">
-                                    <i class="fa-solid fa-xmark"></i> No podré ir
+                                <button type="button" class="gala-choice-btn gala-choice-no" id="btn-no" aria-pressed="false" onclick="seleccionarAsistencia(false)">
+                                    <i class="fa-solid fa-xmark"></i>
+                                    <span>No podré ir</span>
                                 </button>
                             </div>
                         </div>
 
-                        <!-- Sección condicional: Acompañantes -->
-                        <div id="acompanantes-section" class="conditional-section" style="display: none;">
-                            <div class="form-group question-block">
-                                <label class="form-label">
+                        {% if invitacion.puede_llevar_acompanante %}
+                        <!-- Sección condicional: 1 Acompañante -->
+                        <div id="acompanantes-section" class="gala-conditional" style="display: none;">
+                            <div class="gala-form-group">
+                                <label class="gala-form-label">
                                     <i class="fa-solid fa-user-group"></i>
-                                    ¿Llevarás acompañantes?
+                                    ¿Asistirás con 1 acompañante?
                                 </label>
-                                <div class="btn-group">
-                                    <button type="button" class="btn-rsvp btn-secondary" id="btn-acomp-si" onclick="seleccionarAcompanantes(true)">
-                                        <i class="fa-solid fa-check"></i> Sí
+                                <div class="gala-choice-grid">
+                                    <button type="button" class="gala-choice-btn gala-choice-alt" id="btn-acomp-si" aria-pressed="false" onclick="seleccionarAcompanantes(true)">
+                                        <i class="fa-solid fa-user-plus"></i>
+                                        <span>Sí, llevaré 1 acompañante</span>
                                     </button>
-                                    <button type="button" class="btn-rsvp btn-secondary" id="btn-acomp-no" onclick="seleccionarAcompanantes(false)">
-                                        <i class="fa-solid fa-xmark"></i> No
+                                    <button type="button" class="gala-choice-btn gala-choice-alt" id="btn-acomp-no" aria-pressed="false" onclick="seleccionarAcompanantes(false)">
+                                        <i class="fa-solid fa-user"></i>
+                                        <span>No, asistiré solo(a)</span>
                                     </button>
                                 </div>
                             </div>
-
-                            <div id="cantidad-section" class="form-group" style="display: none;">
-                                <label class="form-label">
-                                    <i class="fa-solid fa-hashtag"></i>
-                                    Cantidad de acompañantes (máx. 5)
-                                </label>
-                                <input type="number" id="cantidad" min="1" max="5" value="1" class="form-input"/>
-                            </div>
                         </div>
+                        {% endif %}
 
                         <!-- Mensaje -->
-                        <div id="mensaje-section" class="form-group" style="display: none;">
-                            <label class="form-label">
-                                <i class="fa-regular fa-comment-dots"></i>
-                                Mensaje o dedicatoria (opcional)
-                            </label>
-                            <textarea id="mensaje" rows="3" class="form-input textarea" placeholder="Escribe tu mensaje aquí..."></textarea>
+                        <div id="mensaje-section" class="gala-form-group" style="display: none;">
+                            <div class="gala-label-row">
+                                <label for="mensaje" class="gala-form-label">
+                                    <i class="fa-regular fa-comment-dots"></i>
+                                    Dedicatoria o mensaje (opcional)
+                                </label>
+                                <span id="mensaje-counter" class="gala-char-counter">0 / 500</span>
+                            </div>
+                            <textarea id="mensaje" rows="3" maxlength="500" class="gala-input gala-textarea" placeholder="Escribe unas palabras especiales..."></textarea>
                         </div>
 
                         <!-- Botón de envío -->
-                        <button type="button" id="btn-submit" class="btn-submit-rsvp" onclick="enviarRSVP()" style="display: none;">
+                        <button type="button" id="btn-submit" class="gala-submit-btn" onclick="enviarRSVP()" style="display: none;">
                             <i class="fa-solid fa-paper-plane"></i>
-                            Confirmar Respuesta
+                            <span>Confirmar Respuesta</span>
                         </button>
                     </form>
-                </div>
+                </section>
             {% endif %}
 
-            <!-- Globos decorativos inferiores -->
-            <div class="balloons-container">
-                <div class="balloon balloon-black"></div>
-                <div class="balloon balloon-gold"></div>
-                <div class="balloon balloon-black"></div>
-                <div class="balloon balloon-gold"></div>
-                <div class="balloon balloon-black"></div>
-            </div>
-        </div>
-    </div>
+            <!-- Pie decorativo -->
+            <footer class="gala-footer" aria-hidden="true">
+                <span class="gala-footer-dot"></span>
+                <span class="gala-footer-star">✦</span>
+                <span class="gala-footer-dot"></span>
+            </footer>
+        </article>
+    </main>
 
-    <div id="status-msg"></div>
+    <div id="status-msg" role="status" aria-live="polite"></div>
 
     <script src="{% static 'js/script.js' %}"></script>
 </body>

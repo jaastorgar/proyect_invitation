@@ -15,14 +15,15 @@ class ConfiguracionEventoAdmin(admin.ModelAdmin):
 
 @admin.register(Invitacion)
 class InvitacionAdmin(admin.ModelAdmin):
-    list_display = ('nombre_invitado', 'email', 'estado_respuesta', 'link_acceso', 'fecha_creacion', 'activa')
-    list_filter = ('activa', 'fecha_creacion')
+    list_display = ('nombre_invitado', 'email', 'puede_llevar_acompanante', 'estado_respuesta', 'link_acceso', 'fecha_creacion', 'activa')
+    list_filter = ('activa', 'puede_llevar_acompanante', 'fecha_creacion')
+    list_editable = ('puede_llevar_acompanante',)
     search_fields = ('nombre_invitado', 'email', 'token')
     readonly_fields = ('token', 'link_qr', 'fecha_creacion')
 
     fieldsets = (
         ('Información del Invitado', {
-            'fields': ('nombre_invitado', 'email')
+            'fields': ('nombre_invitado', 'email', 'puede_llevar_acompanante')
         }),
         ('Configuración', {
             'fields': ('activa', 'token', 'fecha_creacion')

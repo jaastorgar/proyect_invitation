@@ -4,8 +4,9 @@
  * ========================================
  */
 let asiste = null;
-let llevaAcompanantes = false;
+let llevaAcompanantes = null;
 let refreshInterval = null;
+let countdownInterval = null;
 const REFRESH_INTERVAL = 10000; // 10 segundos
 
 /**
@@ -27,16 +28,19 @@ function seleccionarAsistencia(valor) {
 
     btnSi.classList.remove('active');
     btnNo.classList.remove('active');
+    btnSi.setAttribute('aria-pressed', String(Boolean(valor)));
+    btnNo.setAttribute('aria-pressed', String(!valor));
 
     if (valor) {
         btnSi.classList.add('active');
-        acompanantesSection.style.display = 'block';
-        mensajeSection.style.display = 'block';
+        if (acompanantesSection) acompanantesSection.style.display = 'block';
+        if (mensajeSection) mensajeSection.style.display = 'block';
         btnSubmit.style.display = 'flex';
     } else {
         btnNo.classList.add('active');
-        acompanantesSection.style.display = 'none';
-        mensajeSection.style.display = 'none';
+        llevaAcompanantes = false;
+        if (acompanantesSection) acompanantesSection.style.display = 'none';
+        if (mensajeSection) mensajeSection.style.display = 'none';
         btnSubmit.style.display = 'flex';
     }
 }
@@ -52,14 +56,75 @@ function seleccionarAcompanantes(valor) {
 
     btnAcompSi.classList.remove('active');
     btnAcompNo.classList.remove('active');
+    btnAcompSi.setAttribute('aria-pressed', String(Boolean(valor)));
+    btnAcompNo.setAttribute('aria-pressed', String(!valor));
 
     if (valor) {
         btnAcompSi.classList.add('active');
-        cantidadSection.style.display = 'block';
+        if (cantidadSection) cantidadSection.style.display = 'block';
     } else {
         btnAcompNo.classList.add('active');
-        cantidadSection.style.display = 'none';
+        if (cantidadSection) cantidadSection.style.display = 'none';
     }
+}
+
+function inicializarContadorMensaje() {
+    const textarea = document.getElementById('mensaje');
+    const counter = document.getElementById('mensaje-counter');
+    if (!textarea || !counter) return;
+
+    const actualizar = () => {
+        counter.textContent = `${textarea.value.length} / 500`;
+    };
+    textarea.addEventListener('input', actualizar);
+    actualizar();
+}
+
+function inicializarCuentaRegresiva() {
+    const container = document.getElementById('gala-countdown');
+    if (!container) return;
+
+    const eventIso = container.dataset.eventIso;
+    if (!eventIso) return;
+
+    const targetTime = Date.parse(eventIso);
+    if (Number.isNaN(targetTime)) return;
+
+    const elDays = document.getElementById('cd-days');
+    const elHours = document.getElementById('cd-hours');
+    const elMinutes = document.getElementById('cd-minutes');
+    const elSeconds = document.getElementById('cd-seconds');
+
+    const pad = n => String(n).padStart(2, '0');
+
+    const render = () => {
+        const diff = targetTime - Date.now();
+        if (diff <= 0) {
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+            }
+            const msg = document.createElement('p');
+            msg.className = 'gala-countdown-live';
+            msg.textContent = '¡El gran día ha llegado!';
+            container.replaceChildren(msg);
+            return;
+        }
+
+        const totalSeconds = Math.floor(diff / 1000);
+        const days = Math.floor(totalSeconds / 86400);
+        const hours = Math.floor((totalSeconds % 86400) / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+
+        if (elDays) elDays.textContent = pad(days);
+        if (elHours) elHours.textContent = pad(hours);
+        if (elMinutes) elMinutes.textContent = pad(minutes);
+        if (elSeconds) elSeconds.textContent = pad(seconds);
+    };
+
+    render();
+    countdownInterval = setInterval(render, 1000);
 }
 
 function mostrarMensaje(texto, tipo) {
@@ -75,6 +140,7 @@ function mostrarMensaje(texto, tipo) {
 }
 
 async function enviarRSVP() {
+    const rsvpForm = document.getElementById('rsvpForm');
     const csrfToken = document.getElementById('csrf-token');
     const token = document.getElementById('token');
     const btnSubmit = document.getElementById('btn-submit');
@@ -86,15 +152,17 @@ async function enviarRSVP() {
         return;
     }
 
-    const cantidad = asiste && llevaAcompanantes
-        ? parseInt(document.getElementById('cantidad').value, 10)
-        : 0;
-    const mensaje = asiste ? document.getElementById('mensaje').value.trim() : '';
+    const permiteAcompanante = rsvpForm && rsvpForm.dataset.permiteAcompanante === 'true';
 
-    if (asiste && llevaAcompanantes && (Number.isNaN(cantidad) || cantidad < 1 || cantidad > 5)) {
-        mostrarMensaje('La cantidad de acompañantes debe estar entre 1 y 5.', 'error');
+    if (asiste && permiteAcompanante && llevaAcompanantes === null) {
+        mostrarMensaje('Indica si asistirás con 1 acompañante o solo(a).', 'error');
         return;
     }
+
+    const incluyeAcompanante = Boolean(asiste && permiteAcompanante && llevaAcompanantes === true);
+    const cantidad = incluyeAcompanante ? 1 : 0;
+    const mensajeInput = document.getElementById('mensaje');
+    const mensaje = asiste && mensajeInput ? mensajeInput.value.trim() : '';
 
     btnSubmit.disabled = true;
     btnSubmit.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Procesando...';
@@ -108,7 +176,7 @@ async function enviarRSVP() {
             },
             body: JSON.stringify({
                 asiste: asiste,
-                lleva_acompanantes: llevaAcompanantes,
+                lleva_acompanantes: incluyeAcompanante,
                 cantidad_acompanantes: cantidad,
                 mensaje: mensaje
             })
@@ -152,6 +220,36 @@ function compartirWhatsapp(nombre, token) {
     const mensaje = `Hola ${nombre}, estás invitado a mi titulación en Ingeniería en Informática. \n\nPor favor, confirma tu asistencia aquí: ${url}`;
     const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(mensaje)}`;
     window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+}
+
+async function toggleAcompanante(token) {
+    const csrfToken = document.getElementById('csrf-token');
+    if (!csrfToken) return;
+
+    try {
+        const res = await fetch(`/api/invitacion/${encodeURIComponent(token)}/acompanante/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrfToken.value,
+                'Accept': 'application/json'
+            }
+        });
+
+        const data = await res.json();
+        if (res.ok) {
+            mostrarToast(
+                data.puede_llevar_acompanante
+                    ? 'Permiso de +1 acompañante activado'
+                    : 'Invitación cambiada a solo personal'
+            );
+            actualizarDashboard();
+        } else {
+            mostrarToast(data.error || 'No se pudo actualizar el permiso');
+        }
+    } catch (error) {
+        console.error('Error al cambiar permiso de acompañante:', error);
+        mostrarToast('Error de conexión al actualizar');
+    }
 }
 
 function mostrarToast(mensaje) {
@@ -294,8 +392,25 @@ function actualizarTablaInvitaciones(lista) {
             const tag = document.createElement('span');
             tag.className = 'acomp-tag';
             tag.appendChild(crearIcono('fa-solid fa-user-plus'));
-            tag.appendChild(document.createTextNode(` ${inv.cantidad_acompanantes}`));
+            tag.appendChild(document.createTextNode(` +${inv.cantidad_acompanantes}`));
             tdAcomp.appendChild(tag);
+        } else if (!inv.tiene_respuesta) {
+            const btnToggle = document.createElement('button');
+            btnToggle.type = 'button';
+            btnToggle.className = inv.puede_llevar_acompanante
+                ? 'toggle-acomp-btn enabled'
+                : 'toggle-acomp-btn';
+            btnToggle.title = inv.puede_llevar_acompanante
+                ? 'Clic para quitar permiso de acompañante'
+                : 'Clic para permitir 1 acompañante (+1)';
+            btnToggle.appendChild(
+                crearIcono(inv.puede_llevar_acompanante ? 'fa-solid fa-user-plus' : 'fa-solid fa-user')
+            );
+            btnToggle.appendChild(
+                document.createTextNode(inv.puede_llevar_acompanante ? ' +1 Permitido' : ' Solo personal')
+            );
+            btnToggle.addEventListener('click', () => toggleAcompanante(inv.token));
+            tdAcomp.appendChild(btnToggle);
         } else {
             const muted = document.createElement('span');
             muted.className = 'text-muted';
@@ -386,9 +501,15 @@ function inicializarDashboard() {
     });
 }
 
-// Iniciar auto-refresh solo en el dashboard cuando el DOM esté listo
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', inicializarDashboard);
-} else {
+function inicializarApp() {
+    inicializarCuentaRegresiva();
+    inicializarContadorMensaje();
     inicializarDashboard();
+}
+
+// Iniciar componentes correspondientes cuando el DOM esté listo
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', inicializarApp);
+} else {
+    inicializarApp();
 }

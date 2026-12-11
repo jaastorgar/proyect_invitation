@@ -29,6 +29,40 @@ class ConfiguracionEventoTests(TestCase):
         res = self.client.get(reverse('invitacion_personalizada', args=[inv.token]))
         self.assertEqual(res.status_code, 200)
         self.assertEqual(ConfiguracionEvento.objects.count(), 1)
+        self.assertContains(res, 'gala-countdown')
+        self.assertContains(res, 'data-event-iso=')
+        self.assertNotContains(res, 'id="acompanantes-section"')
+        self.assertContains(res, 'Invitación personal (1 persona)')
+
+    @override_settings(
+        STORAGES={
+            'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+            'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
+        }
+    )
+    def test_invitacion_view_shows_plus_one_section_when_allowed(self):
+        inv = Invitacion.objects.create(
+            nombre_invitado='Invitado Plus One',
+            puede_llevar_acompanante=True,
+        )
+        res = self.client.get(reverse('invitacion_personalizada', args=[inv.token]))
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(res, 'id="acompanantes-section"')
+        self.assertContains(res, 'Invitación válida para 2 personas')
+
+    @override_settings(
+        STORAGES={
+            'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+            'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
+        }
+    )
+    def test_invitacion_view_renders_differentiated_declined_response(self):
+        inv = Invitacion.objects.create(nombre_invitado='Camila Rojas')
+        RespuestaRSVP.objects.create(invitacion=inv, estado='RECHAZADO')
+        res = self.client.get(reverse('invitacion_personalizada', args=[inv.token]))
+        self.assertEqual(res.status_code, 200)
+        self.assertNotContains(res, '¡Nos vemos en esta noche inolvidable!')
+        self.assertContains(res, 'Agradecemos mucho que nos hayas avisado')
 
 
 class InvitacionAdminQRTests(TestCase):
@@ -55,12 +89,15 @@ class InvitacionAdminQRTests(TestCase):
 class ResponderRSVPValidationTests(TestCase):
     def setUp(self):
         self.client = Client()
-        self.invitacion = Invitacion.objects.create(nombre_invitado='Juan Pérez')
+        self.invitacion = Invitacion.objects.create(
+            nombre_invitado='Juan Pérez',
+            puede_llevar_acompanante=True,
+        )
         self.url = reverse('responder_rsvp', args=[self.invitacion.token])
 
-    def _post_json(self, payload):
+    def _post_json(self, payload, url=None):
         return self.client.post(
-            self.url,
+            url or self.url,
             data=json.dumps(payload),
             content_type='application/json',
         )
@@ -73,8 +110,35 @@ class ResponderRSVPValidationTests(TestCase):
         res = self._post_json({'asiste': 'si'})
         self.assertEqual(res.status_code, 400)
 
-    def test_rejects_negative_and_zero_companions_when_bringing_guests(self):
-        for cantidad in (-2, 0, 6, 'abc', True):
+    def test_rejects_companions_when_not_permitted(self):
+        inv_solo = Invitacion.objects.create(
+            nombre_invitado='Solo Personal',
+            puede_llevar_acompanante=False,
+        )
+        url_solo = reverse('responder_rsvp', args=[inv_solo.token])
+        res = self._post_json(
+            {
+                'asiste': True,
+                'lleva_acompanantes': True,
+                'cantidad_acompanantes': 1,
+            },
+            url=url_solo,
+        )
+        self.assertEqual(res.status_code, 400)
+        self.assertIn('no incluye acompañante', res.json()['error'])
+
+        ok_res = self._post_json(
+            {
+                'asiste': True,
+                'lleva_acompanantes': False,
+                'cantidad_acompanantes': 0,
+            },
+            url=url_solo,
+        )
+        self.assertEqual(ok_res.status_code, 200)
+
+    def test_rejects_invalid_or_more_than_one_companion(self):
+        for cantidad in (-2, 0, 2, 5, 'abc', True):
             res = self._post_json({
                 'asiste': True,
                 'lleva_acompanantes': True,
@@ -90,18 +154,18 @@ class ResponderRSVPValidationTests(TestCase):
         })
         self.assertEqual(res.status_code, 400)
 
-    def test_accepts_valid_confirmation_and_blocks_duplicate(self):
+    def test_accepts_valid_confirmation_with_one_companion_and_blocks_duplicate(self):
         res = self._post_json({
             'asiste': True,
             'lleva_acompanantes': True,
-            'cantidad_acompanantes': 2,
+            'cantidad_acompanantes': 1,
             'mensaje': '¡Felicidades!',
         })
         self.assertEqual(res.status_code, 200)
         respuesta = RespuestaRSVP.objects.get(invitacion=self.invitacion)
         self.assertEqual(respuesta.estado, 'CONFIRMADO')
         self.assertTrue(respuesta.lleva_acompanantes)
-        self.assertEqual(respuesta.cantidad_acompanantes, 2)
+        self.assertEqual(respuesta.cantidad_acompanantes, 1)
         self.assertEqual(respuesta.mensaje, '¡Felicidades!')
 
         dup = self._post_json({'asiste': False})
@@ -111,7 +175,7 @@ class ResponderRSVPValidationTests(TestCase):
         res = self._post_json({
             'asiste': False,
             'lleva_acompanantes': True,
-            'cantidad_acompanantes': 3,
+            'cantidad_acompanantes': 1,
             'mensaje': 'No podré',
         })
         self.assertEqual(res.status_code, 200)
@@ -157,3 +221,38 @@ class DashboardApiTests(TestCase):
         self.assertEqual(item['cantidad_acompanantes'], 2)
         self.assertTrue(item['lleva_acompanantes'])
         self.assertEqual(item['mensaje'], '<img src=x onerror=alert(1)>')
+        self.assertIn('puede_llevar_acompanante', item)
+        self.assertTrue(item['tiene_respuesta'])
+
+    def test_crear_invitacion_sets_puede_llevar_acompanante(self):
+        self.client.force_login(self.user)
+        res = self.client.post(
+            reverse('crear_invitacion'),
+            {'nombre': 'Pedro Soto', 'puede_llevar_acompanante': 'on'},
+        )
+        self.assertEqual(res.status_code, 302)
+        inv = Invitacion.objects.get(nombre_invitado='Pedro Soto')
+        self.assertTrue(inv.puede_llevar_acompanante)
+
+        self.client.post(reverse('crear_invitacion'), {'nombre': 'Lucía Díaz'})
+        inv_solo = Invitacion.objects.get(nombre_invitado='Lucía Díaz')
+        self.assertFalse(inv_solo.puede_llevar_acompanante)
+
+    def test_toggle_acompanante_endpoint(self):
+        self.client.force_login(self.user)
+        inv = Invitacion.objects.create(nombre_invitado='Diego Vega')
+        url = reverse('toggle_acompanante', args=[inv.token])
+
+        res1 = self.client.post(url)
+        self.assertEqual(res1.status_code, 200)
+        self.assertTrue(res1.json()['puede_llevar_acompanante'])
+        inv.refresh_from_db()
+        self.assertTrue(inv.puede_llevar_acompanante)
+
+        res2 = self.client.post(url)
+        self.assertEqual(res2.status_code, 200)
+        self.assertFalse(res2.json()['puede_llevar_acompanante'])
+
+        RespuestaRSVP.objects.create(invitacion=inv, estado='CONFIRMADO')
+        res3 = self.client.post(url)
+        self.assertEqual(res3.status_code, 400)

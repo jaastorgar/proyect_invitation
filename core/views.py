@@ -1,3 +1,4 @@
+import datetime
 import json
 import logging
 from django.db import IntegrityError
@@ -5,10 +6,11 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.http import JsonResponse
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.utils import timezone
 from .models import Invitacion, RespuestaRSVP, ConfiguracionEvento
 
 logger = logging.getLogger(__name__)
-MAX_ACOMPANANTES = 5
+MAX_ACOMPANANTES = 1
 MAX_MENSAJE_LENGTH = 500
 
 
@@ -25,13 +27,16 @@ def invitacion_view(request, token):
     
     # Cargar configuración global del evento
     config_evento = ConfiguracionEvento.load()
-    
+    event_dt = datetime.datetime.combine(config_evento.fecha, config_evento.hora)
+    event_dt_aware = timezone.make_aware(event_dt, timezone.get_current_timezone())
+
     context = {
         'invitacion': invitacion,
         'respuesta': respuesta_existente,
         'config_evento': config_evento,
+        'event_iso': event_dt_aware.isoformat(),
     }
-    
+
     return render(request, 'invitacion.html', context)
 
 
@@ -84,13 +89,24 @@ def responder_rsvp(request, token):
                 status=400
             )
 
-        # Validaciones de acompañantes
-        if asiste and lleva_acompanantes:
-            if cantidad_acompanantes < 1 or cantidad_acompanantes > MAX_ACOMPANANTES:
-                return JsonResponse(
-                    {'error': f'La cantidad de acompañantes debe estar entre 1 y {MAX_ACOMPANANTES}'},
-                    status=400
-                )
+        # Validaciones de acompañantes (máximo 1 y solo si la invitación lo permite)
+        if asiste:
+            if not invitacion.puede_llevar_acompanante:
+                if lleva_acompanantes or cantidad_acompanantes > 0:
+                    return JsonResponse(
+                        {'error': 'Esta invitación no incluye acompañante'},
+                        status=400
+                    )
+                lleva_acompanantes = False
+                cantidad_acompanantes = 0
+            elif lleva_acompanantes:
+                if cantidad_acompanantes < 1 or cantidad_acompanantes > MAX_ACOMPANANTES:
+                    return JsonResponse(
+                        {'error': 'Solo se permite 1 acompañante por invitación'},
+                        status=400
+                    )
+            else:
+                cantidad_acompanantes = 0
         else:
             lleva_acompanantes = False
             cantidad_acompanantes = 0
@@ -210,6 +226,8 @@ def dashboard_api_view(request):
             'estado': respuesta.estado if respuesta else 'PENDIENTE',
             'estado_texto': estado_texto,
             'estado_clase': estado_clase,
+            'tiene_respuesta': respuesta is not None,
+            'puede_llevar_acompanante': inv.puede_llevar_acompanante,
             'lleva_acompanantes': lleva_acomp,
             'cantidad_acompanantes': cantidad_acomp,
             'mensaje': mensaje,
@@ -234,11 +252,13 @@ def crear_invitacion_view(request):
     if request.method == 'POST':
         nombre = request.POST.get('nombre', '').strip()
         email = request.POST.get('email', '').strip()
+        puede_llevar_acompanante = request.POST.get('puede_llevar_acompanante') == 'on'
 
         if nombre:
             Invitacion.objects.create(
                 nombre_invitado=nombre,
-                email=email if email else None
+                email=email if email else None,
+                puede_llevar_acompanante=puede_llevar_acompanante,
             )
             messages.success(request, f'Invitación creada exitosamente para {nombre}.')
             return redirect('dashboard')
@@ -246,3 +266,28 @@ def crear_invitacion_view(request):
             messages.error(request, 'El nombre del invitado es obligatorio.')
 
     return render(request, 'crear_invitacion.html')
+
+
+@login_required(login_url='/admin/login/')
+def toggle_acompanante_view(request, token):
+    """
+    API endpoint: Permite al administrador habilitar o deshabilitar el permiso de +1.
+    """
+    if request.method != 'POST':
+        return JsonResponse({'error': 'Método no permitido'}, status=405)
+
+    invitacion = get_object_or_404(Invitacion, token=token)
+
+    if hasattr(invitacion, 'respuesta'):
+        return JsonResponse(
+            {'error': 'No se puede cambiar el permiso porque el invitado ya respondió'},
+            status=400
+        )
+
+    invitacion.puede_llevar_acompanante = not invitacion.puede_llevar_acompanante
+    invitacion.save(update_fields=['puede_llevar_acompanante'])
+
+    return JsonResponse({
+        'status': 'ok',
+        'puede_llevar_acompanante': invitacion.puede_llevar_acompanante,
+    })
