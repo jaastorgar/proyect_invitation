@@ -1,3 +1,4 @@
+from urllib.parse import quote
 from django.contrib import admin
 from django.utils.html import format_html, mark_safe
 from .models import Invitacion, RespuestaRSVP, ConfiguracionEvento
@@ -50,14 +51,25 @@ class InvitacionAdmin(admin.ModelAdmin):
         )
     link_acceso.short_description = 'Acceso'
 
+    def get_object(self, request, object_id, from_field=None):
+        obj = super().get_object(request, object_id, from_field)
+        if obj is not None:
+            obj._request = request
+        return obj
+
     def link_qr(self, obj):
-        url = obj.get_link_absoluto()
-        qr_api = f"https://api.qrserver.com/v1/create-qr-code/?size=200x200&data={url}"
-        return mark_safe(
-            f'<div style="text-align: center;">'
-            f'<img src="{qr_api}" alt="QR" style="border: 2px solid #00ff9d; border-radius: 8px;"><br>'
-            f'<small style="color: #94a3b8; word-break: break-all;">{url}</small>'
-            f'</div>'
+        if not obj or not obj.pk:
+            return 'Guarda la invitación para generar el código QR.'
+        request = getattr(obj, '_request', None)
+        url = obj.get_link_absoluto(request)
+        qr_api = f"https://api.qrserver.com/v1/create-qr-code/?size=200x200&data={quote(url, safe='')}"
+        return format_html(
+            '<div style="text-align: center;">'
+            '<img src="{}" alt="QR" style="border: 2px solid #00ff9d; border-radius: 8px;"><br>'
+            '<small style="color: #94a3b8; word-break: break-all;">{}</small>'
+            '</div>',
+            qr_api,
+            url,
         )
     link_qr.short_description = 'Código QR y Link'
 

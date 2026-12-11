@@ -1,3 +1,4 @@
+import datetime
 import uuid
 from django.db import models
 from django.utils import timezone
@@ -27,7 +28,14 @@ class ConfiguracionEvento(models.Model):
 
     @classmethod
     def load(cls):
-        obj, _ = cls.objects.get_or_create(pk=1)
+        obj, _ = cls.objects.get_or_create(
+            pk=1,
+            defaults={
+                'fecha': timezone.localdate(),
+                'hora': datetime.time(20, 0),
+                'lugar': 'Por definir',
+            },
+        )
         return obj
 
 

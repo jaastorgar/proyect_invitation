@@ -1,10 +1,15 @@
 import json
+import logging
+from django.db import IntegrityError
 from django.shortcuts import render, get_object_or_404, redirect
 from django.http import JsonResponse
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.utils import timezone
 from .models import Invitacion, RespuestaRSVP, ConfiguracionEvento
+
+logger = logging.getLogger(__name__)
+MAX_ACOMPANANTES = 5
+MAX_MENSAJE_LENGTH = 500
 
 
 def invitacion_view(request, token):
@@ -48,40 +53,76 @@ def responder_rsvp(request, token):
     
     try:
         data = json.loads(request.body)
+        if not isinstance(data, dict):
+            return JsonResponse({'error': 'El cuerpo debe ser un objeto JSON'}, status=400)
+
         asiste = data.get('asiste')
+        if not isinstance(asiste, bool):
+            return JsonResponse({'error': 'Debes indicar si asistirás o no'}, status=400)
+
         lleva_acompanantes = data.get('lleva_acompanantes', False)
-        cantidad_acompanantes = int(data.get('cantidad_acompanantes', 0))
-        mensaje = data.get('mensaje', '').strip()
-        
-        # Validaciones
-        if asiste and lleva_acompanantes and cantidad_acompanantes > 5:
+        if not isinstance(lleva_acompanantes, bool):
+            return JsonResponse({'error': 'Valor inválido para acompañantes'}, status=400)
+
+        raw_cantidad = data.get('cantidad_acompanantes', 0)
+        if isinstance(raw_cantidad, bool):
+            return JsonResponse({'error': 'Cantidad de acompañantes inválida'}, status=400)
+        try:
+            cantidad_acompanantes = int(raw_cantidad)
+        except (TypeError, ValueError):
+            return JsonResponse({'error': 'Cantidad de acompañantes inválida'}, status=400)
+
+        raw_mensaje = data.get('mensaje', '')
+        if raw_mensaje is None:
+            raw_mensaje = ''
+        if not isinstance(raw_mensaje, str):
+            return JsonResponse({'error': 'El mensaje debe ser texto'}, status=400)
+        mensaje = raw_mensaje.strip()
+        if len(mensaje) > MAX_MENSAJE_LENGTH:
             return JsonResponse(
-                {'error': 'Máximo 5 acompañantes permitidos'},
+                {'error': f'El mensaje no puede superar los {MAX_MENSAJE_LENGTH} caracteres'},
                 status=400
             )
-        
+
+        # Validaciones de acompañantes
+        if asiste and lleva_acompanantes:
+            if cantidad_acompanantes < 1 or cantidad_acompanantes > MAX_ACOMPANANTES:
+                return JsonResponse(
+                    {'error': f'La cantidad de acompañantes debe estar entre 1 y {MAX_ACOMPANANTES}'},
+                    status=400
+                )
+        else:
+            lleva_acompanantes = False
+            cantidad_acompanantes = 0
+
         # Determinar estado
         estado = 'CONFIRMADO' if asiste else 'RECHAZADO'
-        
+
         # Crear respuesta
         respuesta = RespuestaRSVP.objects.create(
             invitacion=invitacion,
             estado=estado,
-            lleva_acompanantes=lleva_acompanantes if asiste else False,
-            cantidad_acompanantes=cantidad_acompanantes if (asiste and lleva_acompanantes) else 0,
-            mensaje=mensaje
+            lleva_acompanantes=lleva_acompanantes,
+            cantidad_acompanantes=cantidad_acompanantes,
+            mensaje=mensaje if asiste else ''
         )
-        
+
         return JsonResponse({
             'status': 'ok',
             'estado': respuesta.estado,
             'mensaje': 'Respuesta registrada correctamente'
         })
-        
+
     except json.JSONDecodeError:
         return JsonResponse({'error': 'Formato JSON inválido'}, status=400)
-    except Exception as e:
-        return JsonResponse({'error': f'Error interno: {str(e)}'}, status=500)
+    except IntegrityError:
+        return JsonResponse(
+            {'error': 'Esta invitación ya tiene una respuesta registrada'},
+            status=400
+        )
+    except Exception:
+        logger.exception('Error inesperado al registrar respuesta RSVP para %s', token)
+        return JsonResponse({'error': 'Error interno del servidor'}, status=500)
 
 
 @login_required(login_url='/admin/login/')
@@ -132,55 +173,49 @@ def dashboard_api_view(request):
     API endpoint: Devuelve métricas + lista de invitaciones en JSON para auto-refresh.
     """
     invitaciones = Invitacion.objects.all().prefetch_related('respuesta').order_by('-fecha_creacion')
-    
+
     # Calcular métricas
     total_invitaciones = invitaciones.count()
     total_confirmados = invitaciones.filter(respuesta__estado='CONFIRMADO').count()
     total_rechazados = invitaciones.filter(respuesta__estado='RECHAZADO').count()
     total_pendientes = total_invitaciones - (total_confirmados + total_rechazados)
-    
+
     total_personas = sum([
         1 + inv.respuesta.cantidad_acompanantes
         for inv in invitaciones
         if hasattr(inv, 'respuesta') and inv.respuesta.estado == 'CONFIRMADO'
     ])
-    
-    # Construir lista para la tabla
+
+    # Construir lista con datos estructurados (sin HTML crudo para prevenir XSS)
     lista_invitaciones = []
     for inv in invitaciones:
-        tiene_respuesta = hasattr(inv, 'respuesta')
-        respuesta = inv.respuesta if tiene_respuesta else None
-        
+        respuesta = inv.respuesta if hasattr(inv, 'respuesta') else None
+
         if respuesta:
             estado_texto = respuesta.get_estado_display()
             estado_clase = respuesta.estado.lower()
         else:
             estado_texto = 'Pendiente'
             estado_clase = 'pendiente'
-        
-        # HTML de acompañantes
-        if respuesta and respuesta.estado == 'CONFIRMADO' and respuesta.lleva_acompanantes:
-            acomp_html = f'<span class="acomp-tag"><i class="fa-solid fa-user-plus"></i> {respuesta.cantidad_acompanantes}</span>'
-        else:
-            acomp_html = '<span class="text-muted">-</span>'
-        
-        # HTML de mensaje
-        if respuesta and respuesta.mensaje:
-            msg = respuesta.mensaje[:40]
-            msg_html = f'<i class="fa-regular fa-comment"></i> {msg}{"..." if len(respuesta.mensaje) > 40 else ""}'
-        else:
-            msg_html = '<span class="text-muted">-</span>'
-        
+
+        lleva_acomp = bool(
+            respuesta and respuesta.estado == 'CONFIRMADO' and respuesta.lleva_acompanantes
+        )
+        cantidad_acomp = respuesta.cantidad_acompanantes if lleva_acomp else 0
+        mensaje = respuesta.mensaje if (respuesta and respuesta.mensaje) else ''
+
         lista_invitaciones.append({
             'nombre': inv.nombre_invitado,
             'email': inv.email or 'Sin email',
+            'estado': respuesta.estado if respuesta else 'PENDIENTE',
             'estado_texto': estado_texto,
             'estado_clase': estado_clase,
-            'acomp_html': acomp_html,
-            'msg_html': msg_html,
+            'lleva_acompanantes': lleva_acomp,
+            'cantidad_acompanantes': cantidad_acomp,
+            'mensaje': mensaje,
             'token': str(inv.token),
         })
-    
+
     return JsonResponse({
         'total_invitaciones': total_invitaciones,
         'total_confirmados': total_confirmados,
@@ -199,7 +234,7 @@ def crear_invitacion_view(request):
     if request.method == 'POST':
         nombre = request.POST.get('nombre', '').strip()
         email = request.POST.get('email', '').strip()
-        
+
         if nombre:
             Invitacion.objects.create(
                 nombre_invitado=nombre,
@@ -209,70 +244,5 @@ def crear_invitacion_view(request):
             return redirect('dashboard')
         else:
             messages.error(request, 'El nombre del invitado es obligatorio.')
-            
+
     return render(request, 'crear_invitacion.html')
-
-
-@login_required(login_url='/admin/login/')
-def dashboard_api_view(request):
-    """
-    API endpoint: Devuelve métricas + lista de invitaciones en JSON.
-    """
-    invitaciones = Invitacion.objects.all().prefetch_related('respuesta').order_by('-fecha_creacion')
-    
-    # Calcular métricas
-    total_invitaciones = invitaciones.count()
-    total_confirmados = invitaciones.filter(respuesta__estado='CONFIRMADO').count()
-    total_rechazados = invitaciones.filter(respuesta__estado='RECHAZADO').count()
-    total_pendientes = total_invitaciones - (total_confirmados + total_rechazados)
-    
-    total_personas = sum([
-        1 + inv.respuesta.cantidad_acompanantes
-        for inv in invitaciones
-        if hasattr(inv, 'respuesta') and inv.respuesta.estado == 'CONFIRMADO'
-    ])
-    
-    # Construir lista para la tabla
-    lista_invitaciones = []
-    for inv in invitaciones:
-        tiene_respuesta = hasattr(inv, 'respuesta')
-        respuesta = inv.respuesta if tiene_respuesta else None
-        
-        if respuesta:
-            estado_texto = respuesta.get_estado_display()
-            estado_clase = respuesta.estado.lower()
-        else:
-            estado_texto = 'Pendiente'
-            estado_clase = 'pendiente'
-        
-        # HTML de acompañantes
-        if respuesta and respuesta.estado == 'CONFIRMADO' and respuesta.lleva_acompanantes:
-            acomp_html = f'<span class="acomp-tag"><i class="fa-solid fa-user-plus"></i> {respuesta.cantidad_acompanantes}</span>'
-        else:
-            acomp_html = '<span class="text-muted">-</span>'
-        
-        # HTML de mensaje
-        if respuesta and respuesta.mensaje:
-            msg = respuesta.mensaje[:40]
-            msg_html = f'<i class="fa-regular fa-comment"></i> {msg}{"..." if len(respuesta.mensaje) > 40 else ""}'
-        else:
-            msg_html = '<span class="text-muted">-</span>'
-        
-        lista_invitaciones.append({
-            'nombre': inv.nombre_invitado,
-            'email': inv.email or 'Sin email',
-            'estado_texto': estado_texto,
-            'estado_clase': estado_clase,
-            'acomp_html': acomp_html,
-            'msg_html': msg_html,
-            'token': str(inv.token),
-        })
-    
-    return JsonResponse({
-        'total_invitaciones': total_invitaciones,
-        'total_confirmados': total_confirmados,
-        'total_rechazados': total_rechazados,
-        'total_pendientes': total_pendientes,
-        'total_personas': total_personas,
-        'lista_invitaciones': lista_invitaciones,
-    })
