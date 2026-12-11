@@ -197,6 +197,10 @@ class DashboardApiTests(TestCase):
         res = self.client.get(self.url)
         self.assertEqual(res.status_code, 302)
 
+    def test_root_redirects_to_dashboard(self):
+        res = self.client.get('/')
+        self.assertRedirects(res, reverse('dashboard'), fetch_redirect_response=False)
+
     def test_returns_structured_data_without_raw_html(self):
         self.client.force_login(self.user)
         inv = Invitacion.objects.create(nombre_invitado="Ana <script>alert(1)</script> O'Neil")

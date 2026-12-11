@@ -14,6 +14,13 @@ MAX_ACOMPANANTES = 1
 MAX_MENSAJE_LENGTH = 500
 
 
+def home_view(request):
+    """
+    Ruta raíz: redirige al panel de control (o al login si no está autenticado).
+    """
+    return redirect('dashboard')
+
+
 def invitacion_view(request, token):
     """
     Vista pública: Muestra la invitación personalizada según el token.

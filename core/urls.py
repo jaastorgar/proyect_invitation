@@ -2,6 +2,7 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    path('', views.home_view, name='home'),
     # Invitación personalizada con token UUID
     path('invitacion/<uuid:token>/', views.invitacion_view, name='invitacion_personalizada'),
     path('api/responder/<uuid:token>/', views.responder_rsvp, name='responder_rsvp'),
