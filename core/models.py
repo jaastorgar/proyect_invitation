@@ -11,7 +11,11 @@ class ConfiguracionEvento(models.Model):
     titulo_evento = models.CharField(max_length=200, default="Cóctel de Celebración")
     fecha = models.DateField(verbose_name="Fecha del evento")
     hora = models.TimeField(verbose_name="Hora del evento")
-    lugar = models.CharField(max_length=255, verbose_name="Lugar / Dirección")
+    lugar = models.CharField(
+        max_length=255,
+        default="Psj. Machitún 915, La Pintana",
+        verbose_name="Lugar / Dirección",
+    )
     organizador = models.CharField(max_length=150, default="Celebración de Titulación", verbose_name="Nombre del organizador/motivo")
 
     class Meta:
@@ -34,7 +38,7 @@ class ConfiguracionEvento(models.Model):
                 'titulo_evento': 'Cóctel de Celebración',
                 'fecha': datetime.date(2026, 12, 15),
                 'hora': datetime.time(19, 30),
-                'lugar': 'Por definir',
+                'lugar': 'Psj. Machitún 915, La Pintana',
                 'organizador': 'Celebración de Titulación',
             },
         )

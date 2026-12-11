@@ -16,7 +16,7 @@ class ConfiguracionEventoTests(TestCase):
         self.assertEqual(config.titulo_evento, 'Cóctel de Celebración')
         self.assertEqual(config.fecha, datetime.date(2026, 12, 15))
         self.assertEqual(config.hora, datetime.time(19, 30))
-        self.assertTrue(config.lugar)
+        self.assertEqual(config.lugar, 'Psj. Machitún 915, La Pintana')
         self.assertEqual(ConfiguracionEvento.load().pk, 1)
         self.assertEqual(ConfiguracionEvento.objects.count(), 1)
 
