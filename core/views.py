@@ -298,3 +298,10 @@ def toggle_acompanante_view(request, token):
         'status': 'ok',
         'puede_llevar_acompanante': invitacion.puede_llevar_acompanante,
     })
+
+
+def carta_navidad_view(request):
+    """
+    Vista pública: Muestra la experiencia interactiva de Cartas de Navidad.
+    """
+    return render(request, 'carta_navidad/index.html')
