@@ -85,6 +85,8 @@
   const btnModeEnvelope = document.getElementById('btnModeEnvelope');
   const btnModeCreator = document.getElementById('btnModeCreator');
   const btnModeDashboard = document.getElementById('btnModeDashboard');
+  const btnBackToDashboard = document.getElementById('btnBackToDashboard');
+  const topbarNav = document.getElementById('topbarNav');
   const btnSound = document.getElementById('btnSound');
   const categoryBar = document.getElementById('categoryBar');
   const countdownBanner = document.getElementById('countdownBanner');
@@ -336,6 +338,7 @@
     envelopeView.hidden = !isEnvelope;
     if (creatorView) creatorView.hidden = !isCreator;
     if (dashboardView) dashboardView.hidden = !isDashboard;
+    if (topbarNav) topbarNav.hidden = isDashboard || isSharedView;
     if (btnModeEnvelope) {
       btnModeEnvelope.classList.toggle('is-active', isEnvelope);
       btnModeEnvelope.setAttribute('aria-selected', String(isEnvelope));
@@ -695,6 +698,7 @@
   if (btnModeEnvelope) btnModeEnvelope.addEventListener('click', () => setMode('envelope'));
   if (btnModeCreator) btnModeCreator.addEventListener('click', () => setMode('creator'));
   if (btnModeDashboard) btnModeDashboard.addEventListener('click', () => setMode('dashboard'));
+  if (btnBackToDashboard) btnBackToDashboard.addEventListener('click', () => setMode('dashboard'));
 
   if (btnNewLetterFromDash) {
     btnNewLetterFromDash.addEventListener('click', () => {
@@ -966,4 +970,9 @@
   buildSnow();
   updateCountdown();
   loadInitialState();
+  if (!isSharedView && dashboardView && !body.classList.contains('is-shared-view')) {
+    setMode('dashboard');
+  } else {
+    setMode('envelope');
+  }
 })();

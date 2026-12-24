@@ -44,15 +44,9 @@
     </div>
 
     {% if not is_shared_view %}
-    <div class="mode-switch" role="tablist" aria-label="Modo de vista">
-      <button type="button" class="mode-btn is-active" id="btnModeEnvelope" role="tab" aria-selected="true">
-        <i class="fa-solid fa-envelope" aria-hidden="true"></i> Ver sobre
-      </button>
-      <button type="button" class="mode-btn" id="btnModeCreator" role="tab" aria-selected="false">
-        <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Personalizar carta
-      </button>
-      <button type="button" class="mode-btn" id="btnModeDashboard" role="tab" aria-selected="false">
-        <i class="fa-solid fa-chart-simple" aria-hidden="true"></i> Dashboard
+    <div class="topbar-nav" id="topbarNav" hidden>
+      <button type="button" class="mode-btn is-active" id="btnBackToDashboard">
+        <i class="fa-solid fa-chart-simple" aria-hidden="true"></i> Volver al Dashboard
       </button>
     </div>
     {% endif %}
@@ -70,26 +64,11 @@
   </header>
 
   <main class="main-stage">
-    {% if not is_shared_view %}
-    <!-- Selector rápido de categoría -->
-    <section class="category-bar no-print" id="categoryBar" aria-label="Tipo de carta">
-      <button type="button" class="cat-pill" data-cat="amigos">
-        <i class="fa-solid fa-champagne-glasses" aria-hidden="true"></i> Amigos
-      </button>
-      <button type="button" class="cat-pill is-active" data-cat="familia">
-        <i class="fa-solid fa-tree" aria-hidden="true"></i> Familia
-      </button>
-      <button type="button" class="cat-pill" data-cat="pareja">
-        <i class="fa-solid fa-heart" aria-hidden="true"></i> Pareja
-      </button>
-    </section>
-    {% endif %}
-
     <!-- Cuenta regresiva / Saludo festivo -->
     <p class="countdown-banner no-print" id="countdownBanner" aria-live="polite"></p>
 
     <!-- VISTA 1: EXPERIENCIA "ABRE TU SOBRE" -->
-    <section class="envelope-view" id="envelopeView" aria-label="Carta en sobre">
+    <section class="envelope-view" id="envelopeView" {% if not is_shared_view %}hidden{% endif %} aria-label="Carta en sobre">
       <div class="envelope-intro" id="envelopeIntro">
         <p class="eyebrow" id="envelopeCategoryLabel">Carta Familiar Especial</p>
         <h1 class="recipient-headline">
@@ -387,7 +366,7 @@
     </section>
 
     <!-- VISTA 3: DASHBOARD DE CARTAS Y DESEOS -->
-    <section class="dashboard-view no-print" id="dashboardView" hidden aria-label="Dashboard de cartas y deseos">
+    <section class="dashboard-view no-print" id="dashboardView" aria-label="Dashboard de cartas y deseos">
       <div class="dash-card">
         <div class="dash-header">
           <div>
@@ -397,6 +376,29 @@
           <button type="button" class="btn btn-primary" id="btnNewLetterFromDash">
             <i class="fa-solid fa-plus" aria-hidden="true"></i> Nueva carta
           </button>
+        </div>
+
+        <!-- Controles principales dentro del Dashboard -->
+        <div class="dash-toolbar">
+          <div class="dash-toolbar-group" aria-label="Acciones rápidas">
+            <button type="button" class="dash-nav-btn" id="btnModeEnvelope">
+              <i class="fa-solid fa-envelope" aria-hidden="true"></i> Ver sobre
+            </button>
+            <button type="button" class="dash-nav-btn" id="btnModeCreator">
+              <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Personalizar carta
+            </button>
+          </div>
+          <div class="category-bar" id="categoryBar" aria-label="Tipo de carta">
+            <button type="button" class="cat-pill" data-cat="amigos">
+              <i class="fa-solid fa-champagne-glasses" aria-hidden="true"></i> Amigos
+            </button>
+            <button type="button" class="cat-pill is-active" data-cat="familia">
+              <i class="fa-solid fa-tree" aria-hidden="true"></i> Familia
+            </button>
+            <button type="button" class="cat-pill" data-cat="pareja">
+              <i class="fa-solid fa-heart" aria-hidden="true"></i> Pareja
+            </button>
+          </div>
         </div>
 
         <div class="dash-metrics">
