@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cartas de Navidad Personalizadas</title>
+  <meta name="description" content="Abre tu sobre y lee tu carta personalizada de Navidad para amigos, familia o pareja." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-category="familia">
+  <!-- Nieve ambiental -->
+  <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
+
+  <!-- Luces cálidas superiores -->
+  <div class="string-lights" aria-hidden="true">
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span>
+  </div>
+
+  <!-- Barra superior de navegación -->
+  <header class="topbar no-print">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">✦</span>
+      <span>Cartas de Navidad</span>
+    </div>
+
+    <div class="mode-switch" role="tablist" aria-label="Modo de vista">
+      <button type="button" class="mode-btn is-active" id="btnModeEnvelope" role="tab" aria-selected="true">
+        ✉️ Ver sobre
+      </button>
+      <button type="button" class="mode-btn" id="btnModeCreator" role="tab" aria-selected="false">
+        ✨ Personalizar carta
+      </button>
+    </div>
+
+    <div class="topbar-actions">
+      <button type="button" class="icon-btn" id="btnSound" aria-pressed="true" title="Activar o silenciar sonido">
+        🔔
+      </button>
+    </div>
+  </header>
+
+  <main class="main-stage">
+    <!-- Selector rápido de categoría -->
+    <section class="category-bar no-print" id="categoryBar" aria-label="Tipo de carta">
+      <button type="button" class="cat-pill" data-cat="amigos">
+        <span aria-hidden="true">🥂</span> Amigos
+      </button>
+      <button type="button" class="cat-pill is-active" data-cat="familia">
+        <span aria-hidden="true">🎄</span> Familia
+      </button>
+      <button type="button" class="cat-pill" data-cat="pareja">
+        <span aria-hidden="true">❤️</span> Pareja
+      </button>
+    </section>
+
+    <!-- Cuenta regresiva / Saludo festivo -->
+    <p class="countdown-banner no-print" id="countdownBanner" aria-live="polite"></p>
+
+    <!-- VISTA 1: EXPERIENCIA "ABRE TU SOBRE" -->
+    <section class="envelope-view" id="envelopeView" aria-label="Carta en sobre">
+      <div class="envelope-intro" id="envelopeIntro">
+        <p class="eyebrow" id="envelopeCategoryLabel">Carta Familiar Especial</p>
+        <h1 class="recipient-headline">
+          Para: <span id="envelopeRecipientName">Alguien Muy Especial</span>
+        </h1>
+        <p class="intro-hint">Toca el sello de lacre para abrir tu carta</p>
+      </div>
+
+      <div class="scene">
+        <div class="envelope-wrapper" id="envelopeWrapper">
+          <!-- Parte trasera del sobre -->
+          <div class="envelope-back" aria-hidden="true"></div>
+
+          <!-- Solapa superior animada -->
+          <div class="envelope-flap" aria-hidden="true">
+            <div class="flap-inner"></div>
+          </div>
+
+          <!-- Tarjeta / Carta interior que sobresale al abrir -->
+          <div class="letter-peek" aria-hidden="true">
+            <span class="peek-ornament">❄ ✦ ❄</span>
+            <p class="peek-text">¡Feliz Navidad!</p>
+          </div>
+
+          <!-- Frente del sobre con pliegues -->
+          <div class="envelope-front" aria-hidden="true">
+            <div class="env-label">
+              <span class="env-label-small">Con mucho cariño para</span>
+              <strong class="env-label-name" id="envelopeFrontName">Alguien Muy Especial</strong>
+              <span class="env-label-from">De: <span id="envelopeFrontSender">Tu familia</span></span>
+            </div>
+          </div>
+
+          <!-- Sello de lacre (botón interactivo) -->
+          <button
+            type="button"
+            class="wax-seal"
+            id="btnOpenSeal"
+            aria-label="Abrir sobre y leer la carta de Navidad"
+          >
+            <span class="seal-icon" id="sealIcon" aria-hidden="true">✦</span>
+            <span class="seal-text">Abrir</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- CARTA ABIERTA A PANTALLA COMPLETA -->
+      <article class="letter-card" id="letterCard" hidden>
+        <div class="corner corner-tl" aria-hidden="true"></div>
+        <div class="corner corner-tr" aria-hidden="true"></div>
+        <div class="corner corner-bl" aria-hidden="true"></div>
+        <div class="corner corner-br" aria-hidden="true"></div>
+
+        <header class="letter-header">
+          <div class="letter-badge" id="letterBadge">🎄 Carta Familiar • Navidad 2026</div>
+          <div class="letter-divider" aria-hidden="true">
+            <span></span><em>✦</em><span></span>
+          </div>
+          <h2 class="letter-salutation" id="letterSalutation">Querida Familia,</h2>
+        </header>
+
+        <div class="letter-body">
+          <p class="letter-message" id="letterMessage"></p>
+          <p class="letter-postscript" id="letterPostscript" hidden></p>
+        </div>
+
+        <footer class="letter-footer">
+          <p class="letter-closing" id="letterClosing">Con todo mi cariño,</p>
+          <p class="letter-signature" id="letterSignature">Javier</p>
+          <div class="letter-stamp" aria-hidden="true">
+            <span>25</span>
+            <small>DIC</small>
+          </div>
+        </footer>
+
+        <div class="letter-actions no-print">
+          <button type="button" class="btn btn-primary" id="btnReplyWish">
+            🎁 Responder con un deseo
+          </button>
+          <button type="button" class="btn btn-secondary" id="btnPrintLetter">
+            🖨️ Guardar PDF / Imprimir
+          </button>
+          <button type="button" class="btn btn-ghost" id="btnCloseLetter">
+            ✉️ Volver a cerrar sobre
+          </button>
+        </div>
+      </article>
+    </section>
+
+    <!-- VISTA 2: PANEL PERSONALIZADOR -->
+    <section class="creator-view no-print" id="creatorView" hidden aria-label="Personalizador de carta">
+      <div class="creator-card">
+        <div class="creator-header">
+          <h2>Personaliza tu carta de Navidad</h2>
+          <p>Elige el tipo de carta, escribe el nombre del destinatario y genera un enlace listo para enviar por WhatsApp.</p>
+        </div>
+
+        <form id="creatorForm" class="creator-form">
+          <div class="form-grid">
+            <div class="field">
+              <label for="inputCategory">Tipo de carta</label>
+              <select id="inputCategory" name="category">
+                <option value="amigos">🥂 Carta para Amigos</option>
+                <option value="familia" selected>🎄 Carta Familiar</option>
+                <option value="pareja">❤️ Carta de Pareja</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="inputRecipient">Para (Nombre del destinatario)</label>
+              <input
+                type="text"
+                id="inputRecipient"
+                name="recipient"
+                maxlength="60"
+                placeholder="Ej: Camila, Familia Pérez, Mi amor..."
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label for="inputSender">De parte de (Tu nombre)</label>
+              <input
+                type="text"
+                id="inputSender"
+                name="sender"
+                maxlength="60"
+                placeholder="Ej: Javier"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label for="inputClosing">Despedida</label>
+              <input
+                type="text"
+                id="inputClosing"
+                name="closing"
+                maxlength="60"
+                placeholder="Ej: Con todo mi cariño,"
+              />
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-label">Plantillas rápidas (opcional)</span>
+            <div class="template-row" id="templateRow"></div>
+          </div>
+
+          <div class="field">
+            <label for="inputMessage">Mensaje de la carta</label>
+            <textarea
+              id="inputMessage"
+              name="message"
+              rows="5"
+              maxlength="1200"
+              placeholder="Escribe aquí tu mensaje navideño..."
+              required
+            ></textarea>
+          </div>
+
+          <div class="field">
+            <label for="inputPostscript">Posdata / P.D. (opcional)</label>
+            <input
+              type="text"
+              id="inputPostscript"
+              name="postscript"
+              maxlength="220"
+              placeholder="Ej: P.D.: Te guardé un pedazo de pan de pascua."
+            />
+          </div>
+
+          <div class="creator-actions">
+            <button type="submit" class="btn btn-primary">
+              ✉️ Vista previa: Abrir sobre
+            </button>
+            <button type="button" class="btn btn-secondary" id="btnCopyLink">
+              🔗 Copiar enlace único
+            </button>
+            <button type="button" class="btn btn-whatsapp" id="btnShareWhatsApp">
+              💬 Enviar por WhatsApp
+            </button>
+          </div>
+
+          <div class="share-box" id="shareBox" hidden>
+            <label for="generatedUrl">Enlace personalizado listo para compartir:</label>
+            <div class="share-box-row">
+              <input type="text" id="generatedUrl" readonly />
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Diálogo "Responder con un deseo" (equivalente al RSVP) -->
+  <dialog class="wish-dialog no-print" id="wishDialog" aria-labelledby="wishDialogTitle">
+    <form method="dialog" class="wish-form" id="wishForm">
+      <div class="wish-header">
+        <h3 id="wishDialogTitle">🎁 Responder con un deseo</h3>
+        <button type="button" class="icon-btn-close" id="btnCloseDialog" aria-label="Cerrar">×</button>
+      </div>
+      <p class="wish-sub">
+        Envíale una respuesta o un deseo navideño de vuelta a <strong id="wishSenderTarget">Javier</strong>.
+      </p>
+      <div class="field">
+        <label for="wishName">Tu nombre</label>
+        <input type="text" id="wishName" placeholder="Tu nombre" required />
+      </div>
+      <div class="field">
+        <label for="wishText">Tu mensaje o deseo para esta Navidad</label>
+        <textarea id="wishText" rows="4" placeholder="¡Gracias por esta carta tan linda! Mi deseo para nosotros es..." required></textarea>
+      </div>
+      <div class="wish-actions">
+        <button type="button" class="btn btn-ghost" id="btnCancelWish">Cancelar</button>
+        <button type="button" class="btn btn-whatsapp" id="btnSendWishWhatsApp">💬 Enviar por WhatsApp</button>
+        <button type="button" class="btn btn-primary" id="btnSaveWish">✨ Guardar deseo</button>
+      </div>
+      <p class="wish-saved-note" id="wishSavedNote" hidden></p>
+    </form>
+  </dialog>
+
+  <!-- Toast de confirmación -->
+  <div class="toast no-print" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
