@@ -30,7 +30,7 @@
       label: 'Carta Familiar Especial',
       badge: 'Carta Familiar • Navidad 2026',
       iconClass: 'fa-solid fa-tree',
-      salutationPrefix: 'Querida ',
+      salutationPrefix: 'Querido ',
       salutationSuffix: ',',
       defaultRecipient: 'Familia',
       defaultSender: 'Javier',
