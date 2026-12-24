@@ -1190,6 +1190,46 @@ body.is-shared-view .dashboard-view {
   display: none !important;
 }
 
+/* Alineación profesional para iconos Font Awesome */
+.mode-btn,
+.cat-pill,
+.btn,
+.dash-btn,
+.dash-badge,
+.letter-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.dash-section-head h3 i,
+.wish-header h3 i,
+.dash-note i {
+  margin-right: 6px;
+  color: var(--accent-soft);
+}
+
+.wish-header h3 i {
+  color: var(--seal);
+}
+
+.peek-ornament {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-btn {
+  text-decoration: none;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 /* Diálogo de respuesta (RSVP inverso) */
 .wish-dialog {
   margin: auto;

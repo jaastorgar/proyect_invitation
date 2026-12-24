@@ -9,9 +9,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link rel="stylesheet" href="{% static 'carta_navidad/styles.css' %}" />
 </head>
-<body data-category="familia">
+<body
+  data-category="{{ carta_data.category|default:'familia' }}"
+  data-shared-view="{% if is_shared_view %}true{% else %}false{% endif %}"
+  data-carta-token="{{ carta_token|default:'' }}"
+  data-csrf-token="{{ csrf_token }}"
+  class="{% if is_shared_view %}is-shared-view{% endif %}"
+>
+  {% if carta_data %}
+    {{ carta_data|json_script:"carta-bootstrap-data" }}
+  {% endif %}
+
   <!-- Nieve ambiental -->
   <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
 
@@ -28,42 +39,51 @@
   <!-- Barra superior de navegación -->
   <header class="topbar no-print">
     <div class="brand">
-      <span class="brand-icon" aria-hidden="true">✦</span>
+      <span class="brand-icon" aria-hidden="true"><i class="fa-solid fa-star"></i></span>
       <span>Cartas de Navidad</span>
     </div>
 
+    {% if not is_shared_view %}
     <div class="mode-switch" role="tablist" aria-label="Modo de vista">
       <button type="button" class="mode-btn is-active" id="btnModeEnvelope" role="tab" aria-selected="true">
-        ✉️ Ver sobre
+        <i class="fa-solid fa-envelope" aria-hidden="true"></i> Ver sobre
       </button>
       <button type="button" class="mode-btn" id="btnModeCreator" role="tab" aria-selected="false">
-        ✨ Personalizar carta
+        <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Personalizar carta
       </button>
       <button type="button" class="mode-btn" id="btnModeDashboard" role="tab" aria-selected="false">
-        📊 Dashboard
+        <i class="fa-solid fa-chart-simple" aria-hidden="true"></i> Dashboard
       </button>
     </div>
+    {% endif %}
 
     <div class="topbar-actions">
+      {% if not is_shared_view %}
+      <a href="{% url 'dashboard' %}" class="icon-btn" title="Volver al Panel RSVP" aria-label="Volver al Panel RSVP">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+      </a>
+      {% endif %}
       <button type="button" class="icon-btn" id="btnSound" aria-pressed="true" title="Activar o silenciar sonido">
-        🔔
+        <i class="fa-solid fa-bell" aria-hidden="true"></i>
       </button>
     </div>
   </header>
 
   <main class="main-stage">
+    {% if not is_shared_view %}
     <!-- Selector rápido de categoría -->
     <section class="category-bar no-print" id="categoryBar" aria-label="Tipo de carta">
       <button type="button" class="cat-pill" data-cat="amigos">
-        <span aria-hidden="true">🥂</span> Amigos
+        <i class="fa-solid fa-champagne-glasses" aria-hidden="true"></i> Amigos
       </button>
       <button type="button" class="cat-pill is-active" data-cat="familia">
-        <span aria-hidden="true">🎄</span> Familia
+        <i class="fa-solid fa-tree" aria-hidden="true"></i> Familia
       </button>
       <button type="button" class="cat-pill" data-cat="pareja">
-        <span aria-hidden="true">❤️</span> Pareja
+        <i class="fa-solid fa-heart" aria-hidden="true"></i> Pareja
       </button>
     </section>
+    {% endif %}
 
     <!-- Cuenta regresiva / Saludo festivo -->
     <p class="countdown-banner no-print" id="countdownBanner" aria-live="polite"></p>
@@ -73,7 +93,7 @@
       <div class="envelope-intro" id="envelopeIntro">
         <p class="eyebrow" id="envelopeCategoryLabel">Carta Familiar Especial</p>
         <h1 class="recipient-headline">
-          Para: <span id="envelopeRecipientName">Alguien Muy Especial</span>
+          Para: <span id="envelopeRecipientName">{{ carta_data.recipient|default:'Alguien Muy Especial' }}</span>
         </h1>
         <p class="intro-hint">Toca el sello de lacre para abrir tu carta</p>
       </div>
@@ -90,7 +110,11 @@
 
           <!-- Tarjeta / Carta interior que sobresale al abrir -->
           <div class="letter-peek" aria-hidden="true">
-            <span class="peek-ornament">❄ ✦ ❄</span>
+            <span class="peek-ornament">
+              <i class="fa-solid fa-snowflake"></i>
+              <i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-snowflake"></i>
+            </span>
             <p class="peek-text">¡Feliz Navidad!</p>
           </div>
 
@@ -98,8 +122,8 @@
           <div class="envelope-front" aria-hidden="true">
             <div class="env-label">
               <span class="env-label-small">Con mucho cariño para</span>
-              <strong class="env-label-name" id="envelopeFrontName">Alguien Muy Especial</strong>
-              <span class="env-label-from">De: <span id="envelopeFrontSender">Tu familia</span></span>
+              <strong class="env-label-name" id="envelopeFrontName">{{ carta_data.recipient|default:'Alguien Muy Especial' }}</strong>
+              <span class="env-label-from">De: <span id="envelopeFrontSender">{{ carta_data.sender|default:'Javier' }}</span></span>
             </div>
           </div>
 
@@ -110,7 +134,9 @@
             id="btnOpenSeal"
             aria-label="Abrir sobre y leer la carta de Navidad"
           >
-            <span class="seal-icon" id="sealIcon" aria-hidden="true">✦</span>
+            <span class="seal-icon" id="sealIcon" aria-hidden="true">
+              <i class="fa-solid fa-tree"></i>
+            </span>
             <span class="seal-text">Abrir</span>
           </button>
         </div>
@@ -124,9 +150,12 @@
         <div class="corner corner-br" aria-hidden="true"></div>
 
         <header class="letter-header">
-          <div class="letter-badge" id="letterBadge">🎄 Carta Familiar • Navidad 2026</div>
+          <div class="letter-badge" id="letterBadge">
+            <i class="fa-solid fa-tree" aria-hidden="true"></i>
+            <span>Carta Familiar • Navidad 2026</span>
+          </div>
           <div class="letter-divider" aria-hidden="true">
-            <span></span><em>✦</em><span></span>
+            <span></span><em><i class="fa-solid fa-star"></i></em><span></span>
           </div>
           <h2 class="letter-salutation" id="letterSalutation">Querida Familia,</h2>
         </header>
@@ -148,15 +177,12 @@
         <!-- Escena decorativa: Árbol navideño con luces y regalos -->
         <div class="letter-xmas-scene" aria-hidden="true">
           <svg class="xmas-svg" viewBox="0 0 320 190" xmlns="http://www.w3.org/2000/svg" role="presentation">
-            <!-- Nieve / suelo suave -->
             <ellipse cx="160" cy="176" rx="126" ry="11" fill="#e9dfcd" opacity="0.85" />
             <ellipse cx="160" cy="174" rx="92" ry="6" fill="#d8cbb2" opacity="0.55" />
 
-            <!-- Tronco -->
             <rect x="150" y="144" width="20" height="30" rx="3" fill="#6b4226" />
             <rect x="150" y="144" width="7" height="30" rx="2" fill="#815233" opacity="0.65" />
 
-            <!-- Capas del árbol -->
             <path d="M160 66 L224 148 Q160 160 96 148 Z" fill="#174d35" />
             <path d="M160 66 L224 148 Q192 155 160 154 Z" fill="#123d2a" opacity="0.45" />
 
@@ -166,18 +192,15 @@
             <path d="M160 22 L196 76 Q160 85 124 76 Z" fill="#2a7b55" />
             <path d="M160 22 L196 76 Q178 81 160 81 Z" fill="#1f6344" opacity="0.38" />
 
-            <!-- Guirnaldas doradas -->
             <path d="M135 66 Q160 76 185 66" fill="none" stroke="#e4b85b" stroke-width="2" stroke-linecap="round" opacity="0.85" />
             <path d="M120 101 Q160 116 200 101" fill="none" stroke="#e4b85b" stroke-width="2.2" stroke-linecap="round" opacity="0.85" />
             <path d="M107 136 Q160 153 213 136" fill="none" stroke="#e4b85b" stroke-width="2.4" stroke-linecap="round" opacity="0.85" />
 
-            <!-- Estrella en la punta -->
             <g class="xmas-star">
               <circle cx="160" cy="18" r="14" fill="#f7d778" opacity="0.35" />
               <polygon points="160,4 163.8,12.6 173,13.6 166.1,19.9 168.1,29 160,24.2 151.9,29 153.9,19.9 147,13.6 156.2,12.6" fill="#f5c956" stroke="#d49a2a" stroke-width="1" stroke-linejoin="round" />
             </g>
 
-            <!-- Luces navideñas parpadeantes -->
             <circle class="xmas-light light-a" cx="151" cy="54" r="3.4" fill="#ffdf73" />
             <circle class="xmas-light light-b" cx="171" cy="60" r="3.2" fill="#ff5a5f" />
             <circle class="xmas-light light-c" cx="141" cy="70" r="3.1" fill="#fff6d6" />
@@ -196,7 +219,6 @@
             <circle class="xmas-light light-b" cx="178" cy="127" r="3.5" fill="#ffdf73" />
             <circle class="xmas-light light-c" cx="199" cy="136" r="3.6" fill="#ff5a5f" />
 
-            <!-- Esferas decorativas -->
             <circle cx="154" cy="41" r="2.6" fill="#b8242e" />
             <circle cx="166" cy="83" r="3" fill="#e5b342" />
             <circle cx="138" cy="111" r="2.8" fill="#d9414a" />
@@ -205,7 +227,6 @@
             <circle cx="169" cy="146" r="3" fill="#b8242e" />
             <circle cx="191" cy="145" r="2.8" fill="#d9414a" />
 
-            <!-- Regalo izquierdo (rojo con cinta dorada) -->
             <g transform="translate(86,142)">
               <rect x="0" y="7" width="38" height="29" rx="3" fill="#a8202c" />
               <rect x="-2" y="2" width="42" height="9" rx="2.5" fill="#c72c3a" />
@@ -215,7 +236,6 @@
               <path d="M19 2 C26 -6, 32 -1, 24 2 Z" fill="#f2c96b" />
             </g>
 
-            <!-- Regalo derecho atrás (dorado con cinta roja) -->
             <g transform="translate(196,136)">
               <rect x="0" y="7" width="36" height="34" rx="3" fill="#d8a23d" />
               <rect x="-2" y="2" width="40" height="9" rx="2.5" fill="#ecc064" />
@@ -224,7 +244,6 @@
               <path d="M18 2 C25 -6, 31 -1, 23 2 Z" fill="#a8202c" />
             </g>
 
-            <!-- Regalo derecho adelante (verde pino con cinta crema) -->
             <g transform="translate(172,150)">
               <rect x="0" y="5" width="30" height="23" rx="2.5" fill="#236b4d" />
               <rect x="-2" y="1" width="34" height="7" rx="2" fill="#2f8561" />
@@ -234,7 +253,6 @@
               <path d="M15 1 C21 -5, 26 -1, 19 1 Z" fill="#fdf3d7" />
             </g>
 
-            <!-- Regalo pequeño izquierdo adelante (crema con lazo vino) -->
             <g transform="translate(120,156)">
               <rect x="0" y="4" width="24" height="18" rx="2" fill="#efe2c6" stroke="#d1bc94" stroke-width="0.8" />
               <rect x="-1.5" y="0.5" width="27" height="6" rx="1.8" fill="#f7eed9" stroke="#d1bc94" stroke-width="0.8" />
@@ -247,24 +265,25 @@
 
         <div class="letter-actions no-print">
           <button type="button" class="btn btn-primary" id="btnReplyWish">
-            🎁 Responder con un deseo
+            <i class="fa-solid fa-gift" aria-hidden="true"></i> Responder con un deseo
           </button>
           <button type="button" class="btn btn-secondary" id="btnPrintLetter">
-            🖨️ Guardar PDF / Imprimir
+            <i class="fa-solid fa-print" aria-hidden="true"></i> Guardar PDF / Imprimir
           </button>
           <button type="button" class="btn btn-ghost" id="btnCloseLetter">
-            ✉️ Volver a cerrar sobre
+            <i class="fa-solid fa-envelope" aria-hidden="true"></i> Volver a cerrar sobre
           </button>
         </div>
       </article>
     </section>
 
+    {% if not is_shared_view %}
     <!-- VISTA 2: PANEL PERSONALIZADOR -->
     <section class="creator-view no-print" id="creatorView" hidden aria-label="Personalizador de carta">
       <div class="creator-card">
         <div class="creator-header">
           <h2>Personaliza tu carta de Navidad</h2>
-          <p>Elige el tipo de carta, escribe el nombre del destinatario y genera un enlace listo para enviar por WhatsApp.</p>
+          <p>Elige el tipo de carta, escribe el nombre del destinatario y genera un enlace corto único igual al de las invitaciones.</p>
         </div>
 
         <form id="creatorForm" class="creator-form">
@@ -272,9 +291,9 @@
             <div class="field">
               <label for="inputCategory">Tipo de carta</label>
               <select id="inputCategory" name="category">
-                <option value="amigos">🥂 Carta para Amigos</option>
-                <option value="familia" selected>🎄 Carta Familiar</option>
-                <option value="pareja">❤️ Carta de Pareja</option>
+                <option value="amigos">Carta para Amigos</option>
+                <option value="familia" selected>Carta Familiar</option>
+                <option value="pareja">Carta de Pareja</option>
               </select>
             </div>
 
@@ -284,7 +303,7 @@
                 type="text"
                 id="inputRecipient"
                 name="recipient"
-                maxlength="60"
+                maxlength="100"
                 placeholder="Ej: Camila, Familia Pérez, Mi amor..."
                 required
               />
@@ -296,7 +315,7 @@
                 type="text"
                 id="inputSender"
                 name="sender"
-                maxlength="60"
+                maxlength="100"
                 placeholder="Ej: Javier"
                 required
               />
@@ -308,7 +327,7 @@
                 type="text"
                 id="inputClosing"
                 name="closing"
-                maxlength="60"
+                maxlength="100"
                 placeholder="Ej: Con todo mi cariño,"
               />
             </div>
@@ -325,7 +344,7 @@
               id="inputMessage"
               name="message"
               rows="5"
-              maxlength="1200"
+              maxlength="1500"
               placeholder="Escribe aquí tu mensaje navideño..."
               required
             ></textarea>
@@ -337,28 +356,28 @@
               type="text"
               id="inputPostscript"
               name="postscript"
-              maxlength="220"
+              maxlength="250"
               placeholder="Ej: P.D.: Te guardé un pedazo de pan de pascua."
             />
           </div>
 
           <div class="creator-actions">
             <button type="submit" class="btn btn-primary">
-              ✉️ Vista previa: Abrir sobre
+              <i class="fa-solid fa-eye" aria-hidden="true"></i> Vista previa: Abrir sobre
             </button>
             <button type="button" class="btn btn-secondary" id="btnSaveLetter">
-              💾 Guardar en Dashboard
+              <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Guardar en Dashboard
             </button>
             <button type="button" class="btn btn-secondary" id="btnCopyLink">
-              🔗 Copiar enlace único
+              <i class="fa-solid fa-link" aria-hidden="true"></i> Copiar enlace único
             </button>
             <button type="button" class="btn btn-whatsapp" id="btnShareWhatsApp">
-              💬 Enviar por WhatsApp
+              <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Enviar por WhatsApp
             </button>
           </div>
 
           <div class="share-box" id="shareBox" hidden>
-            <label for="generatedUrl">Enlace personalizado listo para compartir:</label>
+            <label for="generatedUrl">Enlace único listo para compartir:</label>
             <div class="share-box-row">
               <input type="text" id="generatedUrl" readonly />
             </div>
@@ -367,16 +386,16 @@
       </div>
     </section>
 
-    <!-- VISTA 3: DASHBOARD LOCAL DE CARTAS Y DESEOS -->
+    <!-- VISTA 3: DASHBOARD DE CARTAS Y DESEOS -->
     <section class="dashboard-view no-print" id="dashboardView" hidden aria-label="Dashboard de cartas y deseos">
       <div class="dash-card">
         <div class="dash-header">
           <div>
             <h2>Dashboard de Cartas</h2>
-            <p>Administra tus cartas guardadas, copia sus enlaces y revisa los deseos registrados en este navegador.</p>
+            <p>Administra tus cartas guardadas, copia sus enlaces únicos y revisa los deseos recibidos.</p>
           </div>
           <button type="button" class="btn btn-primary" id="btnNewLetterFromDash">
-            + Nueva carta
+            <i class="fa-solid fa-plus" aria-hidden="true"></i> Nueva carta
           </button>
         </div>
 
@@ -397,7 +416,7 @@
 
         <div class="dash-section">
           <div class="dash-section-head">
-            <h3>✉️ Mis cartas guardadas</h3>
+            <h3><i class="fa-solid fa-envelope-open-text" aria-hidden="true"></i> Mis cartas guardadas</h3>
           </div>
           <div class="dash-list" id="savedLettersList"></div>
           <p class="dash-empty" id="savedLettersEmpty">
@@ -407,27 +426,31 @@
 
         <div class="dash-section">
           <div class="dash-section-head">
-            <h3>🎁 Deseos guardados</h3>
+            <h3><i class="fa-solid fa-gift" aria-hidden="true"></i> Deseos recibidos</h3>
           </div>
           <div class="dash-list" id="savedWishesList"></div>
           <p class="dash-empty" id="savedWishesEmpty">
-            No hay deseos guardados en este dispositivo todavía.
+            No hay deseos recibidos todavía.
           </p>
         </div>
 
         <p class="dash-note">
-          💡 Las cartas y deseos se guardan localmente en este navegador (sin base de datos). Los enlaces que compartes por WhatsApp funcionan en cualquier dispositivo porque llevan el mensaje incluido en la URL.
+          <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+          Cada carta genera un enlace único privado (<code>/carta-navidad/&lt;token&gt;/</code>) que solo muestra el sobre y la carta al destinatario, sin acceso al editor ni al dashboard.
         </p>
       </div>
     </section>
+    {% endif %}
   </main>
 
-  <!-- Diálogo "Responder con un deseo" (equivalente al RSVP) -->
+  <!-- Diálogo "Responder con un deseo" -->
   <dialog class="wish-dialog no-print" id="wishDialog" aria-labelledby="wishDialogTitle">
     <form method="dialog" class="wish-form" id="wishForm">
       <div class="wish-header">
-        <h3 id="wishDialogTitle">🎁 Responder con un deseo</h3>
-        <button type="button" class="icon-btn-close" id="btnCloseDialog" aria-label="Cerrar">×</button>
+        <h3 id="wishDialogTitle"><i class="fa-solid fa-gift" aria-hidden="true"></i> Responder con un deseo</h3>
+        <button type="button" class="icon-btn-close" id="btnCloseDialog" aria-label="Cerrar">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
       </div>
       <p class="wish-sub">
         Envíale una respuesta o un deseo navideño de vuelta a <strong id="wishSenderTarget">Javier</strong>.
@@ -438,12 +461,16 @@
       </div>
       <div class="field">
         <label for="wishText">Tu mensaje o deseo para esta Navidad</label>
-        <textarea id="wishText" rows="4" placeholder="¡Gracias por esta carta tan linda! Mi deseo para nosotros es..." required></textarea>
+        <textarea id="wishText" rows="4" placeholder="Gracias por esta carta tan linda. Mi deseo para nosotros es..." required></textarea>
       </div>
       <div class="wish-actions">
         <button type="button" class="btn btn-ghost" id="btnCancelWish">Cancelar</button>
-        <button type="button" class="btn btn-whatsapp" id="btnSendWishWhatsApp">💬 Enviar por WhatsApp</button>
-        <button type="button" class="btn btn-primary" id="btnSaveWish">✨ Guardar deseo</button>
+        <button type="button" class="btn btn-whatsapp" id="btnSendWishWhatsApp">
+          <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Enviar por WhatsApp
+        </button>
+        <button type="button" class="btn btn-primary" id="btnSaveWish">
+          <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Enviar deseo
+        </button>
       </div>
       <p class="wish-saved-note" id="wishSavedNote" hidden></p>
     </form>

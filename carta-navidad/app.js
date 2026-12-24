@@ -4,13 +4,13 @@
   const CATEGORY_CONFIG = {
     amigos: {
       label: 'Carta para Amigos',
-      badge: '🥂 Carta para Amigos • Navidad 2026',
+      badge: 'Carta para Amigos • Navidad 2026',
+      iconClass: 'fa-solid fa-champagne-glasses',
       salutationPrefix: '¡Hola, ',
       salutationSuffix: '!',
-      sealIcon: '🥂',
       defaultRecipient: 'Mi Gran Amigo',
       defaultSender: 'Javier',
-      defaultClosing: '¡Un abrazo enorme y salud por un gran año!',
+      defaultClosing: 'Un abrazo enorme y salud por un gran año,',
       templates: [
         {
           title: 'Brindis y gracias',
@@ -22,16 +22,16 @@
         },
         {
           title: 'Humor y cariño',
-          text: '¡Llegó la época del año donde se vale repetir comida y abrazar sin horario! Gracias por estar siempre ahí en las buenas y en las no tan buenas. Te deseo una Navidad increíble y un año nuevo lleno de metas cumplidas.',
+          text: 'Llegó la época del año donde se vale repetir comida y abrazar sin horario. Gracias por estar siempre ahí en las buenas y en las no tan buenas. Te deseo una Navidad increíble y un año nuevo lleno de metas cumplidas.',
         },
       ],
     },
     familia: {
       label: 'Carta Familiar Especial',
-      badge: '🎄 Carta Familiar • Navidad 2026',
+      badge: 'Carta Familiar • Navidad 2026',
+      iconClass: 'fa-solid fa-tree',
       salutationPrefix: 'Querida ',
       salutationSuffix: ',',
-      sealIcon: '🎄',
       defaultRecipient: 'Familia',
       defaultSender: 'Javier',
       defaultClosing: 'Con todo mi amor y gratitud,',
@@ -52,10 +52,10 @@
     },
     pareja: {
       label: 'Carta de Pareja',
-      badge: '❤️ Carta de Pareja • Navidad 2026',
+      badge: 'Carta de Pareja • Navidad 2026',
+      iconClass: 'fa-solid fa-heart',
       salutationPrefix: 'Mi amor, ',
       salutationSuffix: ':',
-      sealIcon: '❤',
       defaultRecipient: 'Tú',
       defaultSender: 'Javier',
       defaultClosing: 'Siempre tuyo,',
@@ -76,8 +76,12 @@
     },
   };
 
-  // Referencias del DOM
+  // DOM
   const body = document.body;
+  const isSharedView = body.dataset.sharedView === 'true';
+  const csrfToken = body.dataset.csrfToken || '';
+  const initialToken = body.dataset.cartaToken || '';
+
   const btnModeEnvelope = document.getElementById('btnModeEnvelope');
   const btnModeCreator = document.getElementById('btnModeCreator');
   const btnModeDashboard = document.getElementById('btnModeDashboard');
@@ -131,9 +135,6 @@
   const savedWishesList = document.getElementById('savedWishesList');
   const savedWishesEmpty = document.getElementById('savedWishesEmpty');
 
-  const LETTERS_STORAGE_KEY = 'cartas_navidad_2026';
-  const WISHES_STORAGE_KEY = 'deseos_navidad_2026';
-
   const wishDialog = document.getElementById('wishDialog');
   const btnCloseDialog = document.getElementById('btnCloseDialog');
   const btnCancelWish = document.getElementById('btnCancelWish');
@@ -145,20 +146,31 @@
   const wishSavedNote = document.getElementById('wishSavedNote');
   const toast = document.getElementById('toast');
 
+  const hasBackend = Boolean(csrfToken && window.location.protocol.startsWith('http'));
+  const LETTERS_STORAGE_KEY = 'cartas_navidad_2026';
+  const WISHES_STORAGE_KEY = 'deseos_navidad_2026';
+
   let soundEnabled = true;
   let toastTimer = null;
   let openTimer = null;
 
-  // Estado actual de la carta
   const state = {
-    id: null,
+    token: initialToken || null,
     category: 'familia',
     recipient: '',
     sender: '',
     closing: '',
     message: '',
     postscript: '',
+    url: '',
   };
+
+  function makeIcon(className) {
+    const i = document.createElement('i');
+    i.className = className;
+    i.setAttribute('aria-hidden', 'true');
+    return i;
+  }
 
   function showToast(msg) {
     toast.textContent = msg;
@@ -166,10 +178,9 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       toast.hidden = true;
-    }, 3000);
+    }, 3200);
   }
 
-  // Sonido navideño suave sintetizado (sin archivos externos)
   function playChime() {
     if (!soundEnabled) return;
     try {
@@ -192,43 +203,41 @@
         osc.stop(start + 0.8);
       });
     } catch {
-      // Si el navegador bloquea audio, continuar en silencio
+      // Continuar en silencio si el navegador bloquea audio
     }
   }
 
-  // Nieve decorativa
   function buildSnow() {
     const layer = document.getElementById('snowLayer');
     if (!layer || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const symbols = ['❄', '•', '·', '✦'];
-    const count = window.innerWidth < 640 ? 22 : 36;
+    const symbols = ['❄', '•', '·'];
+    const count = window.innerWidth < 640 ? 20 : 32;
     const fragment = document.createDocumentFragment();
     for (let i = 0; i < count; i++) {
       const el = document.createElement('span');
       el.className = 'snowflake';
       el.textContent = symbols[i % symbols.length];
       el.style.left = `${Math.random() * 100}%`;
-      el.style.fontSize = `${10 + Math.random() * 14}px`;
+      el.style.fontSize = `${9 + Math.random() * 13}px`;
       el.style.animationDuration = `${8 + Math.random() * 12}s`;
       el.style.animationDelay = `${Math.random() * -16}s`;
-      el.style.setProperty('--flake-opacity', (0.3 + Math.random() * 0.55).toFixed(2));
+      el.style.setProperty('--flake-opacity', (0.28 + Math.random() * 0.5).toFixed(2));
       el.style.setProperty('--flake-drift', `${(Math.random() - 0.5) * 60}px`);
       fragment.appendChild(el);
     }
     layer.appendChild(fragment);
   }
 
-  // Cuenta regresiva hasta el 25 de diciembre
   function updateCountdown() {
     const now = new Date();
     const year = now.getFullYear();
     const xmas = new Date(year, 11, 25, 0, 0, 0);
     if (now.getMonth() === 11 && now.getDate() === 25) {
-      countdownBanner.textContent = '✨ ¡Hoy es Navidad! Que la pases increíble ✨';
+      countdownBanner.textContent = '¡Hoy es Navidad! Que tengas un día inolvidable';
       return;
     }
     if (now > xmas) {
-      countdownBanner.textContent = '✨ Felices Fiestas y Próspero Año Nuevo ✨';
+      countdownBanner.textContent = 'Felices Fiestas y Próspero Año Nuevo';
       return;
     }
     const diffMs = xmas - now;
@@ -237,7 +246,7 @@
     if (days > 0) {
       countdownBanner.textContent = `Faltan ${days} día${days === 1 ? '' : 's'} y ${hours} h para Navidad`;
     } else {
-      countdownBanner.textContent = `¡Faltan solo ${hours} h para Navidad!`;
+      countdownBanner.textContent = `Faltan solo ${hours} h para Navidad`;
     }
   }
 
@@ -248,6 +257,7 @@
   }
 
   function renderTemplates(catKey) {
+    if (!templateRow) return;
     const cfg = CATEGORY_CONFIG[catKey] || CATEGORY_CONFIG.familia;
     templateRow.innerHTML = '';
     cfg.templates.forEach((tpl) => {
@@ -276,20 +286,25 @@
     body.dataset.category = state.category;
     document.title = `Carta de Navidad para ${recipient}`;
 
-    // Pills activas
-    categoryBar.querySelectorAll('.cat-pill').forEach((pill) => {
-      pill.classList.toggle('is-active', pill.dataset.cat === state.category);
-    });
+    if (categoryBar) {
+      categoryBar.querySelectorAll('.cat-pill').forEach((pill) => {
+        pill.classList.toggle('is-active', pill.dataset.cat === state.category);
+      });
+    }
 
-    // Sobre
     envelopeCategoryLabel.textContent = cfg.label;
     envelopeRecipientName.textContent = recipient;
     envelopeFrontName.textContent = recipient;
     envelopeFrontSender.textContent = sender;
-    sealIcon.textContent = cfg.sealIcon;
 
-    // Carta interior
-    letterBadge.textContent = cfg.badge;
+    sealIcon.innerHTML = '';
+    sealIcon.appendChild(makeIcon(cfg.iconClass));
+
+    letterBadge.innerHTML = '';
+    const badgeSpan = document.createElement('span');
+    badgeSpan.textContent = cfg.badge;
+    letterBadge.append(makeIcon(cfg.iconClass), badgeSpan);
+
     letterSalutation.textContent = formatSalutation(state.category, recipient);
     letterMessage.textContent = message;
     if (postscript) {
@@ -304,6 +319,7 @@
   }
 
   function syncFormFromState() {
+    if (!inputCategory) return;
     inputCategory.value = state.category;
     inputRecipient.value = state.recipient;
     inputSender.value = state.sender;
@@ -313,33 +329,25 @@
     renderTemplates(state.category);
   }
 
-  function applyCategory(catKey, loadDefaults = false) {
-    if (!CATEGORY_CONFIG[catKey]) return;
-    const cfg = CATEGORY_CONFIG[catKey];
-    state.category = catKey;
-    if (loadDefaults) {
-      state.closing = cfg.defaultClosing;
-      state.message = cfg.templates[0].text;
-      if (!state.recipient) state.recipient = cfg.defaultRecipient;
-      if (!state.sender) state.sender = cfg.defaultSender;
-    }
-    syncFormFromState();
-    syncCardView();
-  }
-
   function setMode(mode) {
     const isEnvelope = mode === 'envelope';
     const isCreator = mode === 'creator';
     const isDashboard = mode === 'dashboard';
     envelopeView.hidden = !isEnvelope;
-    creatorView.hidden = !isCreator;
-    dashboardView.hidden = !isDashboard;
-    btnModeEnvelope.classList.toggle('is-active', isEnvelope);
-    btnModeEnvelope.setAttribute('aria-selected', String(isEnvelope));
-    btnModeCreator.classList.toggle('is-active', isCreator);
-    btnModeCreator.setAttribute('aria-selected', String(isCreator));
-    btnModeDashboard.classList.toggle('is-active', isDashboard);
-    btnModeDashboard.setAttribute('aria-selected', String(isDashboard));
+    if (creatorView) creatorView.hidden = !isCreator;
+    if (dashboardView) dashboardView.hidden = !isDashboard;
+    if (btnModeEnvelope) {
+      btnModeEnvelope.classList.toggle('is-active', isEnvelope);
+      btnModeEnvelope.setAttribute('aria-selected', String(isEnvelope));
+    }
+    if (btnModeCreator) {
+      btnModeCreator.classList.toggle('is-active', isCreator);
+      btnModeCreator.setAttribute('aria-selected', String(isCreator));
+    }
+    if (btnModeDashboard) {
+      btnModeDashboard.classList.toggle('is-active', isDashboard);
+      btnModeDashboard.setAttribute('aria-selected', String(isDashboard));
+    }
     if (isEnvelope) {
       closeEnvelope();
     } else if (isDashboard) {
@@ -368,34 +376,14 @@
     envelopeWrapper.classList.remove('is-opening');
   }
 
-  function buildShareUrl(data = state) {
-    const url = new URL(window.location.href.split('?')[0]);
-    url.searchParams.set('solo', '1');
-    url.searchParams.set('tipo', data.category);
-    if ((data.recipient || '').trim()) url.searchParams.set('para', data.recipient.trim());
-    if ((data.sender || '').trim()) url.searchParams.set('de', data.sender.trim());
-    if ((data.closing || '').trim()) url.searchParams.set('cierre', data.closing.trim());
-    if ((data.message || '').trim()) url.searchParams.set('msg', data.message.trim());
-    if ((data.postscript || '').trim()) url.searchParams.set('pd', data.postscript.trim());
-    return url.toString();
-  }
-
-  function loadSavedItems(key) {
-    try {
-      const raw = JSON.parse(localStorage.getItem(key) || '[]');
-      return Array.isArray(raw) ? raw : [];
-    } catch {
-      return [];
-    }
-  }
-
-  function writeSavedItems(key, items) {
-    try {
-      localStorage.setItem(key, JSON.stringify(items));
-      return true;
-    } catch {
-      return false;
-    }
+  function readStateFromForm() {
+    if (!inputCategory) return;
+    state.category = inputCategory.value;
+    state.recipient = inputRecipient.value.trim();
+    state.sender = inputSender.value.trim();
+    state.closing = inputClosing.value.trim();
+    state.message = inputMessage.value.trim();
+    state.postscript = inputPostscript.value.trim();
   }
 
   function formatDateShort(iso) {
@@ -412,44 +400,100 @@
     }
   }
 
-  function saveCurrentLetter() {
-    const items = loadSavedItems(LETTERS_STORAGE_KEY);
-    const id = state.id || `carta_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-    const now = new Date().toISOString();
-    const record = {
-      id,
-      category: state.category,
-      recipient: state.recipient.trim() || CATEGORY_CONFIG[state.category].defaultRecipient,
-      sender: state.sender.trim() || CATEGORY_CONFIG[state.category].defaultSender,
-      closing: state.closing.trim() || CATEGORY_CONFIG[state.category].defaultClosing,
-      message: state.message.trim() || CATEGORY_CONFIG[state.category].templates[0].text,
-      postscript: state.postscript.trim(),
-      updatedAt: now,
-    };
-    const existingIdx = items.findIndex((item) => item.id === id);
-    if (existingIdx >= 0) {
-      items.splice(existingIdx, 1);
+  function loadLocal(key) {
+    try {
+      const raw = JSON.parse(localStorage.getItem(key) || '[]');
+      return Array.isArray(raw) ? raw : [];
+    } catch {
+      return [];
     }
+  }
+
+  function saveLocal(key, items) {
+    try {
+      localStorage.setItem(key, JSON.stringify(items));
+    } catch {
+      // Ignorar si no está disponible
+    }
+  }
+
+  async function saveCurrentLetterToServer() {
+    const cfg = CATEGORY_CONFIG[state.category] || CATEGORY_CONFIG.familia;
+    const payload = {
+      token: state.token || '',
+      category: state.category,
+      recipient: state.recipient.trim() || cfg.defaultRecipient,
+      sender: state.sender.trim() || cfg.defaultSender,
+      closing: state.closing.trim() || cfg.defaultClosing,
+      message: state.message.trim() || cfg.templates[0].text,
+      postscript: state.postscript.trim(),
+    };
+
+    if (hasBackend) {
+      const resp = await fetch('/api/carta-navidad/guardar/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': csrfToken,
+        },
+        body: JSON.stringify(payload),
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data.carta) {
+        throw new Error(data.error || 'No se pudo guardar la carta');
+      }
+      state.token = data.carta.token;
+      state.url = data.carta.url;
+      return data.carta;
+    }
+
+    // Fallback local si se abre como archivo HTML suelto
+    const items = loadLocal(LETTERS_STORAGE_KEY);
+    const token = state.token || `local_${Date.now()}`;
+    const fallbackUrl = `${window.location.href.split('?')[0]}?solo=1&tipo=${encodeURIComponent(payload.category)}&para=${encodeURIComponent(payload.recipient)}&de=${encodeURIComponent(payload.sender)}&cierre=${encodeURIComponent(payload.closing)}&msg=${encodeURIComponent(payload.message)}${payload.postscript ? `&pd=${encodeURIComponent(payload.postscript)}` : ''}`;
+    const record = { ...payload, token, id: token, url: fallbackUrl, updatedAt: new Date().toISOString() };
+    const idx = items.findIndex((i) => i.token === token || i.id === token);
+    if (idx >= 0) items.splice(idx, 1);
     items.unshift(record);
-    state.id = id;
-    writeSavedItems(LETTERS_STORAGE_KEY, items.slice(0, 100));
+    saveLocal(LETTERS_STORAGE_KEY, items.slice(0, 100));
+    state.token = token;
+    state.url = fallbackUrl;
     return record;
   }
 
-  function createActionBtn(label, extraClass, onClick) {
+  function createActionBtn(iconClass, label, extraClass, onClick) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = extraClass ? `dash-btn ${extraClass}` : 'dash-btn';
-    btn.textContent = label;
+    const text = document.createElement('span');
+    text.textContent = label;
+    btn.append(makeIcon(iconClass), text);
     btn.addEventListener('click', onClick);
     return btn;
   }
 
-  function renderDashboard() {
-    const letters = loadSavedItems(LETTERS_STORAGE_KEY);
-    const wishes = loadSavedItems(WISHES_STORAGE_KEY);
-    const usedCats = new Set(letters.map((l) => l.category));
+  async function renderDashboard() {
+    if (!savedLettersList) return;
+    let letters = [];
+    let wishes = [];
 
+    if (hasBackend) {
+      try {
+        const resp = await fetch('/api/carta-navidad/');
+        if (resp.ok) {
+          const data = await resp.json();
+          letters = data.cartas || [];
+          wishes = data.deseos || [];
+        }
+      } catch {
+        showToast('No se pudo cargar el dashboard desde el servidor');
+      }
+    } else {
+      letters = loadLocal(LETTERS_STORAGE_KEY);
+      wishes = loadLocal(WISHES_STORAGE_KEY);
+    }
+
+    const usedCats = new Set(letters.map((l) => l.category));
     dashMetricLetters.textContent = String(letters.length);
     dashMetricWishes.textContent = String(wishes.length);
     dashMetricCats.textContent = String(usedCats.size);
@@ -468,7 +512,7 @@
       title.className = 'dash-item-title';
       const badge = document.createElement('span');
       badge.className = 'dash-badge';
-      badge.textContent = cfg.label;
+      badge.append(makeIcon(cfg.iconClass), document.createTextNode(` ${cfg.label}`));
       const nameSpan = document.createElement('span');
       nameSpan.textContent = `Para: ${letter.recipient} · De: ${letter.sender}`;
       title.append(badge, nameSpan);
@@ -486,50 +530,64 @@
       actions.className = 'dash-item-actions';
 
       const loadLetterIntoState = () => {
-        state.id = letter.id;
+        state.token = letter.token || letter.id || null;
         state.category = CATEGORY_CONFIG[letter.category] ? letter.category : 'familia';
         state.recipient = letter.recipient || '';
         state.sender = letter.sender || '';
         state.closing = letter.closing || '';
         state.message = letter.message || '';
         state.postscript = letter.postscript || '';
+        state.url = letter.url || '';
         syncFormFromState();
         syncCardView();
+        if (shareBox && generatedUrl && state.url) {
+          generatedUrl.value = state.url;
+          shareBox.hidden = false;
+        }
       };
 
       actions.append(
-        createActionBtn('👁 Ver sobre', '', () => {
+        createActionBtn('fa-solid fa-eye', 'Ver sobre', '', () => {
           loadLetterIntoState();
           setMode('envelope');
         }),
-        createActionBtn('✏️ Editar', '', () => {
+        createActionBtn('fa-solid fa-pen', 'Editar', '', () => {
           loadLetterIntoState();
           setMode('creator');
           showToast(`Editando carta para ${letter.recipient}`);
         }),
-        createActionBtn('🔗 Copiar enlace', '', async () => {
-          const link = buildShareUrl(letter);
+        createActionBtn('fa-solid fa-link', 'Copiar enlace', '', async () => {
+          const link = letter.url || '';
+          if (!link) return;
           try {
             await navigator.clipboard.writeText(link);
-            showToast('✅ Enlace copiado al portapapeles');
+            showToast('Enlace único copiado al portapapeles');
           } catch {
             loadLetterIntoState();
-            generatedUrl.value = link;
-            shareBox.hidden = false;
             setMode('creator');
             generatedUrl.select();
-            showToast('Copia el enlace en el editor');
+            showToast('Copia el enlace que aparece abajo');
           }
         }),
-        createActionBtn('💬 WhatsApp', '', () => {
-          const link = buildShareUrl(letter);
-          const text = `🎄 ¡Hola ${letter.recipient}! Te hice una carta personalizada de Navidad. Toca el sello para abrir tu sobre:\n${link}`;
+        createActionBtn('fa-brands fa-whatsapp', 'WhatsApp', '', () => {
+          const link = letter.url || '';
+          const text = `Hola ${letter.recipient}, te hice una carta personalizada de Navidad. Ábrela aquí:\n${link}`;
           window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
         }),
-        createActionBtn('🗑 Eliminar', 'dash-btn-danger', () => {
-          const next = loadSavedItems(LETTERS_STORAGE_KEY).filter((l) => l.id !== letter.id);
-          writeSavedItems(LETTERS_STORAGE_KEY, next);
-          if (state.id === letter.id) state.id = null;
+        createActionBtn('fa-solid fa-trash', 'Eliminar', 'dash-btn-danger', async () => {
+          if (hasBackend && letter.token) {
+            await fetch(`/api/carta-navidad/${letter.token}/eliminar/`, {
+              method: 'POST',
+              headers: { 'X-CSRFToken': csrfToken },
+            });
+          } else {
+            const next = loadLocal(LETTERS_STORAGE_KEY).filter((l) => (l.token || l.id) !== (letter.token || letter.id));
+            saveLocal(LETTERS_STORAGE_KEY, next);
+          }
+          if (state.token === (letter.token || letter.id)) {
+            state.token = null;
+            state.url = '';
+          }
           renderDashboard();
           showToast('Carta eliminada');
         })
@@ -553,7 +611,7 @@
       title.className = 'dash-item-title';
       const badge = document.createElement('span');
       badge.className = 'dash-badge';
-      badge.textContent = cfg.label;
+      badge.append(makeIcon(cfg.iconClass), document.createTextNode(` ${cfg.label}`));
       const nameSpan = document.createElement('span');
       nameSpan.textContent = `De: ${wish.de} → Para: ${wish.para}`;
       title.append(badge, nameSpan);
@@ -570,9 +628,16 @@
       const actions = document.createElement('div');
       actions.className = 'dash-item-actions';
       actions.append(
-        createActionBtn('🗑 Eliminar', 'dash-btn-danger', () => {
-          const next = loadSavedItems(WISHES_STORAGE_KEY).filter((_, i) => i !== idx);
-          writeSavedItems(WISHES_STORAGE_KEY, next);
+        createActionBtn('fa-solid fa-trash', 'Eliminar', 'dash-btn-danger', async () => {
+          if (hasBackend && wish.id) {
+            await fetch(`/api/carta-navidad/deseo/${wish.id}/eliminar/`, {
+              method: 'POST',
+              headers: { 'X-CSRFToken': csrfToken },
+            });
+          } else {
+            const next = loadLocal(WISHES_STORAGE_KEY).filter((_, i) => i !== idx);
+            saveLocal(WISHES_STORAGE_KEY, next);
+          }
           renderDashboard();
           showToast('Deseo eliminado');
         })
@@ -583,24 +648,33 @@
     });
   }
 
-  function readStateFromForm() {
-    state.category = inputCategory.value;
-    state.recipient = inputRecipient.value.trim();
-    state.sender = inputSender.value.trim();
-    state.closing = inputClosing.value.trim();
-    state.message = inputMessage.value.trim();
-    state.postscript = inputPostscript.value.trim();
-  }
+  function loadInitialState() {
+    const bootstrapEl = document.getElementById('carta-bootstrap-data');
+    if (bootstrapEl) {
+      try {
+        const data = JSON.parse(bootstrapEl.textContent);
+        const validCat = data.category && CATEGORY_CONFIG[data.category] ? data.category : 'familia';
+        state.token = data.token || initialToken || null;
+        state.category = validCat;
+        state.recipient = data.recipient || CATEGORY_CONFIG[validCat].defaultRecipient;
+        state.sender = data.sender || CATEGORY_CONFIG[validCat].defaultSender;
+        state.closing = data.closing || CATEGORY_CONFIG[validCat].defaultClosing;
+        state.message = data.message || CATEGORY_CONFIG[validCat].templates[0].text;
+        state.postscript = data.postscript || '';
+        state.url = data.url || '';
+        syncFormFromState();
+        syncCardView();
+        return;
+      } catch {
+        // Continuar con valores por defecto
+      }
+    }
 
-  function loadInitialStateFromUrl() {
     const params = new URLSearchParams(window.location.search);
     const tipo = params.get('tipo');
     const validCat = tipo && CATEGORY_CONFIG[tipo] ? tipo : 'familia';
     const cfg = CATEGORY_CONFIG[validCat];
-    const isSharedLink =
-      params.get('solo') === '1' ||
-      params.has('msg') ||
-      params.has('para');
+    const hasShareParams = params.get('solo') === '1' || params.has('msg') || params.has('para');
 
     state.category = validCat;
     state.recipient = params.get('para') || cfg.defaultRecipient;
@@ -609,9 +683,8 @@
     state.message = params.get('msg') || cfg.templates[0].text;
     state.postscript = params.get('pd') || '';
 
-    body.classList.toggle('is-shared-view', isSharedLink);
-    if (isSharedLink) {
-      setMode('envelope');
+    if (hasShareParams && !isSharedView) {
+      body.classList.add('is-shared-view');
     }
 
     syncFormFromState();
@@ -619,105 +692,140 @@
   }
 
   // Eventos
-  btnModeEnvelope.addEventListener('click', () => setMode('envelope'));
-  btnModeCreator.addEventListener('click', () => setMode('creator'));
-  btnModeDashboard.addEventListener('click', () => setMode('dashboard'));
+  if (btnModeEnvelope) btnModeEnvelope.addEventListener('click', () => setMode('envelope'));
+  if (btnModeCreator) btnModeCreator.addEventListener('click', () => setMode('creator'));
+  if (btnModeDashboard) btnModeDashboard.addEventListener('click', () => setMode('dashboard'));
 
-  btnNewLetterFromDash.addEventListener('click', () => {
-    const cfg = CATEGORY_CONFIG[state.category] || CATEGORY_CONFIG.familia;
-    state.id = null;
-    state.recipient = '';
-    state.sender = cfg.defaultSender;
-    state.closing = cfg.defaultClosing;
-    state.message = cfg.templates[0].text;
-    state.postscript = '';
-    shareBox.hidden = true;
-    syncFormFromState();
-    syncCardView();
-    setMode('creator');
-    inputRecipient.focus();
-  });
+  if (btnNewLetterFromDash) {
+    btnNewLetterFromDash.addEventListener('click', () => {
+      const cfg = CATEGORY_CONFIG[state.category] || CATEGORY_CONFIG.familia;
+      state.token = null;
+      state.url = '';
+      state.recipient = '';
+      state.sender = cfg.defaultSender;
+      state.closing = cfg.defaultClosing;
+      state.message = cfg.templates[0].text;
+      state.postscript = '';
+      if (shareBox) shareBox.hidden = true;
+      syncFormFromState();
+      syncCardView();
+      setMode('creator');
+      if (inputRecipient) inputRecipient.focus();
+    });
+  }
 
-  btnSound.addEventListener('click', () => {
-    soundEnabled = !soundEnabled;
-    btnSound.setAttribute('aria-pressed', String(soundEnabled));
-    btnSound.textContent = soundEnabled ? '🔔' : '🔕';
-    showToast(soundEnabled ? 'Sonido activado' : 'Sonido silenciado');
-  });
+  if (btnSound) {
+    btnSound.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      btnSound.setAttribute('aria-pressed', String(soundEnabled));
+      btnSound.innerHTML = '';
+      btnSound.appendChild(makeIcon(soundEnabled ? 'fa-solid fa-bell' : 'fa-solid fa-bell-slash'));
+      showToast(soundEnabled ? 'Sonido activado' : 'Sonido silenciado');
+    });
+  }
 
-  categoryBar.addEventListener('click', (e) => {
-    const pill = e.target.closest('.cat-pill');
-    if (!pill) return;
-    const newCat = pill.dataset.cat;
-    if (newCat === state.category) return;
-    const oldCfg = CATEGORY_CONFIG[state.category];
-    const isUsingDefaultMsg = oldCfg.templates.some((t) => t.text === state.message);
-    const isUsingDefaultRecipient = state.recipient === oldCfg.defaultRecipient;
-    state.category = newCat;
-    const newCfg = CATEGORY_CONFIG[newCat];
-    if (isUsingDefaultMsg || !state.message) state.message = newCfg.templates[0].text;
-    if (isUsingDefaultRecipient || !state.recipient) state.recipient = newCfg.defaultRecipient;
-    state.closing = newCfg.defaultClosing;
-    syncFormFromState();
-    syncCardView();
-  });
+  if (categoryBar) {
+    categoryBar.addEventListener('click', (e) => {
+      const pill = e.target.closest('.cat-pill');
+      if (!pill) return;
+      const newCat = pill.dataset.cat;
+      if (newCat === state.category) return;
+      const oldCfg = CATEGORY_CONFIG[state.category];
+      const isUsingDefaultMsg = oldCfg.templates.some((t) => t.text === state.message);
+      const isUsingDefaultRecipient = state.recipient === oldCfg.defaultRecipient;
+      state.category = newCat;
+      const newCfg = CATEGORY_CONFIG[newCat];
+      if (isUsingDefaultMsg || !state.message) state.message = newCfg.templates[0].text;
+      if (isUsingDefaultRecipient || !state.recipient) state.recipient = newCfg.defaultRecipient;
+      state.closing = newCfg.defaultClosing;
+      syncFormFromState();
+      syncCardView();
+    });
+  }
 
-  inputCategory.addEventListener('change', () => {
-    const newCat = inputCategory.value;
-    const newCfg = CATEGORY_CONFIG[newCat];
-    state.category = newCat;
-    inputClosing.value = newCfg.defaultClosing;
-    inputMessage.value = newCfg.templates[0].text;
-    state.closing = newCfg.defaultClosing;
-    state.message = newCfg.templates[0].text;
-    renderTemplates(newCat);
-    syncCardView();
-  });
+  if (inputCategory) {
+    inputCategory.addEventListener('change', () => {
+      const newCat = inputCategory.value;
+      const newCfg = CATEGORY_CONFIG[newCat];
+      state.category = newCat;
+      inputClosing.value = newCfg.defaultClosing;
+      inputMessage.value = newCfg.templates[0].text;
+      state.closing = newCfg.defaultClosing;
+      state.message = newCfg.templates[0].text;
+      renderTemplates(newCat);
+      syncCardView();
+    });
+  }
 
   btnOpenSeal.addEventListener('click', openEnvelope);
   btnCloseLetter.addEventListener('click', closeEnvelope);
   btnPrintLetter.addEventListener('click', () => window.print());
 
-  creatorForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    readStateFromForm();
-    syncCardView();
-    setMode('envelope');
-    showToast('¡Carta lista! Toca el sello para abrirla');
-  });
+  if (creatorForm) {
+    creatorForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      readStateFromForm();
+      syncCardView();
+      setMode('envelope');
+      showToast('Carta lista. Toca el sello para abrirla');
+    });
+  }
 
-  btnSaveLetter.addEventListener('click', () => {
-    readStateFromForm();
-    syncCardView();
-    const record = saveCurrentLetter();
-    showToast(`💾 Carta para ${record.recipient} guardada en Dashboard`);
-  });
+  if (btnSaveLetter) {
+    btnSaveLetter.addEventListener('click', async () => {
+      readStateFromForm();
+      syncCardView();
+      try {
+        const record = await saveCurrentLetterToServer();
+        if (generatedUrl && shareBox && record.url) {
+          generatedUrl.value = record.url;
+          shareBox.hidden = false;
+        }
+        showToast(`Carta para ${record.recipient} guardada en Dashboard`);
+      } catch (err) {
+        showToast(err.message || 'No se pudo guardar la carta');
+      }
+    });
+  }
 
-  btnCopyLink.addEventListener('click', async () => {
-    readStateFromForm();
-    syncCardView();
-    saveCurrentLetter();
-    const link = buildShareUrl();
-    generatedUrl.value = link;
-    shareBox.hidden = false;
-    try {
-      await navigator.clipboard.writeText(link);
-      showToast('✅ Enlace único copiado y carta guardada');
-    } catch {
-      generatedUrl.select();
-      showToast('Carta guardada. Copia el enlace de abajo');
-    }
-  });
+  if (btnCopyLink) {
+    btnCopyLink.addEventListener('click', async () => {
+      readStateFromForm();
+      syncCardView();
+      try {
+        const record = await saveCurrentLetterToServer();
+        const link = record.url;
+        generatedUrl.value = link;
+        shareBox.hidden = false;
+        try {
+          await navigator.clipboard.writeText(link);
+          showToast('Enlace único copiado al portapapeles');
+        } catch {
+          generatedUrl.select();
+          showToast('Carta guardada. Copia el enlace de abajo');
+        }
+      } catch (err) {
+        showToast(err.message || 'No se pudo generar el enlace');
+      }
+    });
+  }
 
-  btnShareWhatsApp.addEventListener('click', () => {
-    readStateFromForm();
-    syncCardView();
-    saveCurrentLetter();
-    const link = buildShareUrl();
-    const cfg = CATEGORY_CONFIG[state.category];
-    const text = `🎄 ¡Hola ${state.recipient || cfg.defaultRecipient}! Te hice una carta personalizada de Navidad. Toca el sello para abrir tu sobre:\n${link}`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
-  });
+  if (btnShareWhatsApp) {
+    btnShareWhatsApp.addEventListener('click', async () => {
+      readStateFromForm();
+      syncCardView();
+      try {
+        const record = await saveCurrentLetterToServer();
+        const link = record.url;
+        generatedUrl.value = link;
+        shareBox.hidden = false;
+        const text = `Hola ${record.recipient}, te hice una carta personalizada de Navidad. Toca el sello para abrir tu sobre:\n${link}`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+      } catch (err) {
+        showToast(err.message || 'No se pudo generar el enlace para WhatsApp');
+      }
+    });
+  }
 
   // Diálogo "Responder con un deseo"
   btnReplyWish.addEventListener('click', () => {
@@ -743,40 +851,56 @@
   btnCloseDialog.addEventListener('click', closeWishDialog);
   btnCancelWish.addEventListener('click', closeWishDialog);
 
-  btnSaveWish.addEventListener('click', () => {
+  btnSaveWish.addEventListener('click', async () => {
     const name = wishName.value.trim();
     const text = wishText.value.trim();
     if (!name || !text) {
       showToast('Escribe tu nombre y tu deseo primero');
       return;
     }
-    try {
-      const saved = JSON.parse(localStorage.getItem('deseos_navidad_2026') || '[]');
-      saved.unshift({
-        para: state.sender,
-        de: name,
-        deseo: text,
-        categoria: state.category,
-        fecha: new Date().toISOString(),
-      });
-      localStorage.setItem('deseos_navidad_2026', JSON.stringify(saved.slice(0, 50)));
-    } catch {
-      // Ignorar si localStorage no está disponible
+    if (hasBackend && state.token && !String(state.token).startsWith('local_')) {
+      try {
+        const resp = await fetch(`/api/carta-navidad/${state.token}/deseo/`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken,
+          },
+          body: JSON.stringify({ de: name, deseo: text }),
+        });
+        if (!resp.ok) throw new Error('Error al guardar el deseo');
+        wishSavedNote.textContent = `Gracias, ${name}. Tu deseo fue enviado a ${state.sender}.`;
+        wishSavedNote.hidden = false;
+        showToast('Deseo enviado con éxito');
+        return;
+      } catch {
+        showToast('No se pudo enviar el deseo. Intenta nuevamente.');
+        return;
+      }
     }
-    wishSavedNote.textContent = `✨ ¡Gracias, ${name}! Tu deseo fue guardado en este dispositivo.`;
+
+    const saved = loadLocal(WISHES_STORAGE_KEY);
+    saved.unshift({
+      para: state.sender,
+      de: name,
+      deseo: text,
+      categoria: state.category,
+      fecha: new Date().toISOString(),
+    });
+    saveLocal(WISHES_STORAGE_KEY, saved.slice(0, 50));
+    wishSavedNote.textContent = `Gracias, ${name}. Tu deseo fue guardado en este dispositivo.`;
     wishSavedNote.hidden = false;
-    showToast('🎁 Deseo guardado con éxito');
+    showToast('Deseo guardado con éxito');
   });
 
   btnSendWishWhatsApp.addEventListener('click', () => {
     const name = wishName.value.trim() || 'Tu amigo/a';
     const text = wishText.value.trim() || '¡Gracias por la carta de Navidad!';
-    const msg = `🎁 *Respuesta de Navidad de ${name} para ${state.sender}:*\n\n"${text}"`;
+    const msg = `Respuesta de Navidad de ${name} para ${state.sender}:\n\n"${text}"`;
     window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
   });
 
-  // Inicializar
   buildSnow();
   updateCountdown();
-  loadInitialStateFromUrl();
+  loadInitialState();
 })();

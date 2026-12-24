@@ -1,7 +1,7 @@
 from urllib.parse import quote
 from django.contrib import admin
 from django.utils.html import format_html, mark_safe
-from .models import Invitacion, RespuestaRSVP, ConfiguracionEvento
+from .models import Invitacion, RespuestaRSVP, ConfiguracionEvento, CartaNavidad, DeseoNavidad
 
 @admin.register(ConfiguracionEvento)
 class ConfiguracionEventoAdmin(admin.ModelAdmin):
@@ -84,3 +84,23 @@ class RespuestaRSVPAdmin(admin.ModelAdmin):
     def invitacion_nombre(self, obj):
         return obj.invitacion.nombre_invitado
     invitacion_nombre.short_description = 'Invitado'
+
+
+@admin.register(CartaNavidad)
+class CartaNavidadAdmin(admin.ModelAdmin):
+    list_display = ('destinatario', 'remitente', 'categoria', 'link_acceso', 'fecha_actualizacion')
+    list_filter = ('categoria', 'fecha_creacion')
+    search_fields = ('destinatario', 'remitente', 'mensaje', 'token')
+    readonly_fields = ('token', 'fecha_creacion', 'fecha_actualizacion')
+
+    def link_acceso(self, obj):
+        url = f'/carta-navidad/{obj.token}/'
+        return format_html('<a href="{}" target="_blank">Ver Carta</a>', url)
+    link_acceso.short_description = 'Enlace'
+
+
+@admin.register(DeseoNavidad)
+class DeseoNavidadAdmin(admin.ModelAdmin):
+    list_display = ('de', 'para', 'categoria', 'fecha_creacion')
+    list_filter = ('categoria', 'fecha_creacion')
+    search_fields = ('de', 'para', 'deseo')
