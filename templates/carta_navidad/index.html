@@ -145,6 +145,106 @@
           </div>
         </footer>
 
+        <!-- Escena decorativa: Árbol navideño con luces y regalos -->
+        <div class="letter-xmas-scene" aria-hidden="true">
+          <svg class="xmas-svg" viewBox="0 0 320 190" xmlns="http://www.w3.org/2000/svg" role="presentation">
+            <!-- Nieve / suelo suave -->
+            <ellipse cx="160" cy="176" rx="126" ry="11" fill="#e9dfcd" opacity="0.85" />
+            <ellipse cx="160" cy="174" rx="92" ry="6" fill="#d8cbb2" opacity="0.55" />
+
+            <!-- Tronco -->
+            <rect x="150" y="144" width="20" height="30" rx="3" fill="#6b4226" />
+            <rect x="150" y="144" width="7" height="30" rx="2" fill="#815233" opacity="0.65" />
+
+            <!-- Capas del árbol -->
+            <path d="M160 66 L224 148 Q160 160 96 148 Z" fill="#174d35" />
+            <path d="M160 66 L224 148 Q192 155 160 154 Z" fill="#123d2a" opacity="0.45" />
+
+            <path d="M160 44 L211 112 Q160 123 109 112 Z" fill="#1f6344" />
+            <path d="M160 44 L211 112 Q186 118 160 118 Z" fill="#174d35" opacity="0.42" />
+
+            <path d="M160 22 L196 76 Q160 85 124 76 Z" fill="#2a7b55" />
+            <path d="M160 22 L196 76 Q178 81 160 81 Z" fill="#1f6344" opacity="0.38" />
+
+            <!-- Guirnaldas doradas -->
+            <path d="M135 66 Q160 76 185 66" fill="none" stroke="#e4b85b" stroke-width="2" stroke-linecap="round" opacity="0.85" />
+            <path d="M120 101 Q160 116 200 101" fill="none" stroke="#e4b85b" stroke-width="2.2" stroke-linecap="round" opacity="0.85" />
+            <path d="M107 136 Q160 153 213 136" fill="none" stroke="#e4b85b" stroke-width="2.4" stroke-linecap="round" opacity="0.85" />
+
+            <!-- Estrella en la punta -->
+            <g class="xmas-star">
+              <circle cx="160" cy="18" r="14" fill="#f7d778" opacity="0.35" />
+              <polygon points="160,4 163.8,12.6 173,13.6 166.1,19.9 168.1,29 160,24.2 151.9,29 153.9,19.9 147,13.6 156.2,12.6" fill="#f5c956" stroke="#d49a2a" stroke-width="1" stroke-linejoin="round" />
+            </g>
+
+            <!-- Luces navideñas parpadeantes -->
+            <circle class="xmas-light light-a" cx="151" cy="54" r="3.4" fill="#ffdf73" />
+            <circle class="xmas-light light-b" cx="171" cy="60" r="3.2" fill="#ff5a5f" />
+            <circle class="xmas-light light-c" cx="141" cy="70" r="3.1" fill="#fff6d6" />
+            <circle class="xmas-light light-d" cx="160" cy="72" r="3.2" fill="#7be0a7" />
+            <circle class="xmas-light light-a" cx="179" cy="70" r="3.1" fill="#ffdf73" />
+
+            <circle class="xmas-light light-c" cx="131" cy="96" r="3.4" fill="#ff5a5f" />
+            <circle class="xmas-light light-b" cx="149" cy="92" r="3.2" fill="#fff6d6" />
+            <circle class="xmas-light light-a" cx="171" cy="94" r="3.3" fill="#ffdf73" />
+            <circle class="xmas-light light-d" cx="189" cy="98" r="3.2" fill="#ff5a5f" />
+            <circle class="xmas-light light-b" cx="160" cy="109" r="3.5" fill="#7be0a7" />
+
+            <circle class="xmas-light light-d" cx="118" cy="134" r="3.6" fill="#ffdf73" />
+            <circle class="xmas-light light-a" cx="138" cy="128" r="3.4" fill="#ff5a5f" />
+            <circle class="xmas-light light-c" cx="156" cy="134" r="3.4" fill="#fff6d6" />
+            <circle class="xmas-light light-b" cx="178" cy="127" r="3.5" fill="#ffdf73" />
+            <circle class="xmas-light light-c" cx="199" cy="136" r="3.6" fill="#ff5a5f" />
+
+            <!-- Esferas decorativas -->
+            <circle cx="154" cy="41" r="2.6" fill="#b8242e" />
+            <circle cx="166" cy="83" r="3" fill="#e5b342" />
+            <circle cx="138" cy="111" r="2.8" fill="#d9414a" />
+            <circle cx="185" cy="114" r="2.8" fill="#e5b342" />
+            <circle cx="127" cy="144" r="3" fill="#e5b342" />
+            <circle cx="169" cy="146" r="3" fill="#b8242e" />
+            <circle cx="191" cy="145" r="2.8" fill="#d9414a" />
+
+            <!-- Regalo izquierdo (rojo con cinta dorada) -->
+            <g transform="translate(86,142)">
+              <rect x="0" y="7" width="38" height="29" rx="3" fill="#a8202c" />
+              <rect x="-2" y="2" width="42" height="9" rx="2.5" fill="#c72c3a" />
+              <rect x="16" y="2" width="6" height="34" fill="#f2c96b" />
+              <rect x="0" y="18" width="38" height="5" fill="#f2c96b" />
+              <path d="M19 2 C12 -6, 6 -1, 14 2 Z" fill="#f2c96b" />
+              <path d="M19 2 C26 -6, 32 -1, 24 2 Z" fill="#f2c96b" />
+            </g>
+
+            <!-- Regalo derecho atrás (dorado con cinta roja) -->
+            <g transform="translate(196,136)">
+              <rect x="0" y="7" width="36" height="34" rx="3" fill="#d8a23d" />
+              <rect x="-2" y="2" width="40" height="9" rx="2.5" fill="#ecc064" />
+              <rect x="15" y="2" width="6" height="39" fill="#a8202c" />
+              <path d="M18 2 C11 -6, 5 -1, 13 2 Z" fill="#a8202c" />
+              <path d="M18 2 C25 -6, 31 -1, 23 2 Z" fill="#a8202c" />
+            </g>
+
+            <!-- Regalo derecho adelante (verde pino con cinta crema) -->
+            <g transform="translate(172,150)">
+              <rect x="0" y="5" width="30" height="23" rx="2.5" fill="#236b4d" />
+              <rect x="-2" y="1" width="34" height="7" rx="2" fill="#2f8561" />
+              <rect x="12.5" y="1" width="5" height="27" fill="#fdf3d7" />
+              <rect x="0" y="13" width="30" height="4" fill="#fdf3d7" />
+              <path d="M15 1 C9 -5, 4 -1, 11 1 Z" fill="#fdf3d7" />
+              <path d="M15 1 C21 -5, 26 -1, 19 1 Z" fill="#fdf3d7" />
+            </g>
+
+            <!-- Regalo pequeño izquierdo adelante (crema con lazo vino) -->
+            <g transform="translate(120,156)">
+              <rect x="0" y="4" width="24" height="18" rx="2" fill="#efe2c6" stroke="#d1bc94" stroke-width="0.8" />
+              <rect x="-1.5" y="0.5" width="27" height="6" rx="1.8" fill="#f7eed9" stroke="#d1bc94" stroke-width="0.8" />
+              <rect x="10" y="0.5" width="4" height="21.5" fill="#9e1b24" />
+              <path d="M12 0.5 C7 -4, 3 -1, 9 0.5 Z" fill="#9e1b24" />
+              <path d="M12 0.5 C17 -4, 21 -1, 15 0.5 Z" fill="#9e1b24" />
+            </g>
+          </svg>
+        </div>
+
         <div class="letter-actions no-print">
           <button type="button" class="btn btn-primary" id="btnReplyWish">
             🎁 Responder con un deseo

@@ -720,6 +720,61 @@ body {
   letter-spacing: 0.16em;
 }
 
+/* Escena decorativa: Árbol navideño con luces y regalos */
+.letter-xmas-scene {
+  display: flex;
+  justify-content: center;
+  margin-top: 22px;
+  padding-top: 10px;
+}
+
+.xmas-svg {
+  width: min(100%, 300px);
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 6px 10px rgba(43, 29, 20, 0.12));
+}
+
+.xmas-star {
+  transform-origin: 160px 18px;
+  animation: xmasStarGlow 2.8s ease-in-out infinite;
+}
+
+.xmas-light {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: xmasTwinkle 2.2s ease-in-out infinite;
+}
+
+.light-a { animation-delay: 0s; }
+.light-b { animation-delay: 0.55s; }
+.light-c { animation-delay: 1.1s; }
+.light-d { animation-delay: 1.65s; }
+
+@keyframes xmasTwinkle {
+  0%, 100% {
+    opacity: 1;
+    filter: drop-shadow(0 0 4px rgba(255, 223, 115, 0.95));
+    transform: scale(1.08);
+  }
+  50% {
+    opacity: 0.45;
+    filter: drop-shadow(0 0 1px rgba(255, 223, 115, 0.25));
+    transform: scale(0.92);
+  }
+}
+
+@keyframes xmasStarGlow {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 6px rgba(245, 201, 86, 0.85));
+  }
+  50% {
+    transform: scale(1.06);
+    filter: drop-shadow(0 0 12px rgba(245, 201, 86, 1));
+  }
+}
+
 .letter-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1229,7 +1284,9 @@ body {
   .snowflake,
   .bulb,
   .wax-seal,
-  .letter-card {
+  .letter-card,
+  .xmas-star,
+  .xmas-light {
     animation: none !important;
   }
   .envelope-flap,
