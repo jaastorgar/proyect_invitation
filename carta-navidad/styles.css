@@ -1182,6 +1182,14 @@ body {
   }
 }
 
+/* Modo destinatario (enlace compartido): solo muestra la carta/sobre */
+body.is-shared-view .mode-switch,
+body.is-shared-view .category-bar,
+body.is-shared-view .creator-view,
+body.is-shared-view .dashboard-view {
+  display: none !important;
+}
+
 /* Diálogo de respuesta (RSVP inverso) */
 .wish-dialog {
   margin: auto;

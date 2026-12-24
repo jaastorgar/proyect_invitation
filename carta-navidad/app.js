@@ -370,6 +370,7 @@
 
   function buildShareUrl(data = state) {
     const url = new URL(window.location.href.split('?')[0]);
+    url.searchParams.set('solo', '1');
     url.searchParams.set('tipo', data.category);
     if ((data.recipient || '').trim()) url.searchParams.set('para', data.recipient.trim());
     if ((data.sender || '').trim()) url.searchParams.set('de', data.sender.trim());
@@ -596,6 +597,10 @@
     const tipo = params.get('tipo');
     const validCat = tipo && CATEGORY_CONFIG[tipo] ? tipo : 'familia';
     const cfg = CATEGORY_CONFIG[validCat];
+    const isSharedLink =
+      params.get('solo') === '1' ||
+      params.has('msg') ||
+      params.has('para');
 
     state.category = validCat;
     state.recipient = params.get('para') || cfg.defaultRecipient;
@@ -603,6 +608,11 @@
     state.closing = params.get('cierre') || cfg.defaultClosing;
     state.message = params.get('msg') || cfg.templates[0].text;
     state.postscript = params.get('pd') || '';
+
+    body.classList.toggle('is-shared-view', isSharedLink);
+    if (isSharedLink) {
+      setMode('envelope');
+    }
 
     syncFormFromState();
     syncCardView();
