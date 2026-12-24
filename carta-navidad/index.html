@@ -38,6 +38,9 @@
       <button type="button" class="mode-btn" id="btnModeCreator" role="tab" aria-selected="false">
         ✨ Personalizar carta
       </button>
+      <button type="button" class="mode-btn" id="btnModeDashboard" role="tab" aria-selected="false">
+        📊 Dashboard
+      </button>
     </div>
 
     <div class="topbar-actions">
@@ -242,6 +245,9 @@
             <button type="submit" class="btn btn-primary">
               ✉️ Vista previa: Abrir sobre
             </button>
+            <button type="button" class="btn btn-secondary" id="btnSaveLetter">
+              💾 Guardar en Dashboard
+            </button>
             <button type="button" class="btn btn-secondary" id="btnCopyLink">
               🔗 Copiar enlace único
             </button>
@@ -257,6 +263,60 @@
             </div>
           </div>
         </form>
+      </div>
+    </section>
+
+    <!-- VISTA 3: DASHBOARD LOCAL DE CARTAS Y DESEOS -->
+    <section class="dashboard-view no-print" id="dashboardView" hidden aria-label="Dashboard de cartas y deseos">
+      <div class="dash-card">
+        <div class="dash-header">
+          <div>
+            <h2>Dashboard de Cartas</h2>
+            <p>Administra tus cartas guardadas, copia sus enlaces y revisa los deseos registrados en este navegador.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnNewLetterFromDash">
+            + Nueva carta
+          </button>
+        </div>
+
+        <div class="dash-metrics">
+          <div class="dash-metric">
+            <span class="dash-metric-value" id="dashMetricLetters">0</span>
+            <span class="dash-metric-label">Cartas guardadas</span>
+          </div>
+          <div class="dash-metric">
+            <span class="dash-metric-value" id="dashMetricWishes">0</span>
+            <span class="dash-metric-label">Deseos recibidos</span>
+          </div>
+          <div class="dash-metric">
+            <span class="dash-metric-value" id="dashMetricCats">0</span>
+            <span class="dash-metric-label">Categorías usadas</span>
+          </div>
+        </div>
+
+        <div class="dash-section">
+          <div class="dash-section-head">
+            <h3>✉️ Mis cartas guardadas</h3>
+          </div>
+          <div class="dash-list" id="savedLettersList"></div>
+          <p class="dash-empty" id="savedLettersEmpty">
+            Aún no has guardado cartas. Crea o edita una en <strong>Personalizar carta</strong> y pulsa <strong>Guardar en Dashboard</strong> (también se guardan al copiar el enlace o enviar por WhatsApp).
+          </p>
+        </div>
+
+        <div class="dash-section">
+          <div class="dash-section-head">
+            <h3>🎁 Deseos guardados</h3>
+          </div>
+          <div class="dash-list" id="savedWishesList"></div>
+          <p class="dash-empty" id="savedWishesEmpty">
+            No hay deseos guardados en este dispositivo todavía.
+          </p>
+        </div>
+
+        <p class="dash-note">
+          💡 Las cartas y deseos se guardan localmente en este navegador (sin base de datos). Los enlaces que compartes por WhatsApp funcionan en cualquier dispositivo porque llevan el mensaje incluido en la URL.
+        </p>
       </div>
     </section>
   </main>
