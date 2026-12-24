@@ -107,7 +107,7 @@
   const letterClosing = document.getElementById('letterClosing');
   const letterSignature = document.getElementById('letterSignature');
   const btnReplyWish = document.getElementById('btnReplyWish');
-  const btnPrintLetter = document.getElementById('btnPrintLetter');
+  const btnSaveImage = document.getElementById('btnSaveImage');
   const btnCloseLetter = document.getElementById('btnCloseLetter');
 
   const creatorView = document.getElementById('creatorView');
@@ -759,7 +759,70 @@
 
   btnOpenSeal.addEventListener('click', openEnvelope);
   btnCloseLetter.addEventListener('click', closeEnvelope);
-  btnPrintLetter.addEventListener('click', () => window.print());
+
+  // Bloquear impresión / Guardar como PDF desde atajo o llamada JS
+  window.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
+      e.preventDefault();
+      e.stopPropagation();
+      showToast('No se puede imprimir ni guardar como PDF. Usa "Guardar como imagen".');
+    }
+  }, true);
+
+  window.addEventListener('beforeprint', () => {
+    showToast('No se puede imprimir ni guardar como PDF. Usa "Guardar como imagen".');
+  });
+
+  if (btnSaveImage) {
+    btnSaveImage.addEventListener('click', async () => {
+      if (typeof window.html2canvas !== 'function') {
+        showToast('No se pudo cargar el generador de imagen. Recarga la página.');
+        return;
+      }
+      const actionsBar = letterCard.querySelector('.letter-actions');
+      const prevDisabled = btnSaveImage.disabled;
+      btnSaveImage.disabled = true;
+      showToast('Generando imagen de tu carta...');
+
+      // Ocultar botones y pausar animaciones brevemente para una captura nítida
+      if (actionsBar) actionsBar.style.visibility = 'hidden';
+      const prevAnimation = letterCard.style.animation;
+      letterCard.style.animation = 'none';
+      letterCard.style.transform = 'none';
+
+      try {
+        const bgColor = getComputedStyle(letterCard).backgroundColor || '#fdf8ee';
+        const canvas = await window.html2canvas(letterCard, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: bgColor,
+          logging: false,
+          ignoreElements: (el) => el.classList && el.classList.contains('letter-actions'),
+        });
+        const safeName = (state.recipient || 'navidad')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '') || 'navidad';
+
+        const link = document.createElement('a');
+        link.download = `carta-navidad-${safeName}.png`;
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        showToast('Imagen descargada correctamente');
+      } catch {
+        showToast('No se pudo generar la imagen. Intenta nuevamente.');
+      } finally {
+        if (actionsBar) actionsBar.style.visibility = '';
+        letterCard.style.animation = prevAnimation;
+        letterCard.style.transform = '';
+        btnSaveImage.disabled = prevDisabled;
+      }
+    });
+  }
 
   if (creatorForm) {
     creatorForm.addEventListener('submit', (e) => {

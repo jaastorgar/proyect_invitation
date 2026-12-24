@@ -267,8 +267,8 @@
           <button type="button" class="btn btn-primary" id="btnReplyWish">
             <i class="fa-solid fa-gift" aria-hidden="true"></i> Responder con un deseo
           </button>
-          <button type="button" class="btn btn-secondary" id="btnPrintLetter">
-            <i class="fa-solid fa-print" aria-hidden="true"></i> Guardar PDF / Imprimir
+          <button type="button" class="btn btn-secondary" id="btnSaveImage">
+            <i class="fa-solid fa-image" aria-hidden="true"></i> Guardar como imagen
           </button>
           <button type="button" class="btn btn-ghost" id="btnCloseLetter">
             <i class="fa-solid fa-envelope" aria-hidden="true"></i> Volver a cerrar sobre
@@ -479,6 +479,7 @@
   <!-- Toast de confirmación -->
   <div class="toast no-print" id="toast" role="status" aria-live="polite" hidden></div>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="{% static 'carta_navidad/app.js' %}"></script>
 </body>
 </html>

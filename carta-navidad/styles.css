@@ -1344,30 +1344,24 @@ body.is-shared-view .dashboard-view {
   }
 }
 
-/* Estilos de impresión / Guardar PDF */
+/* Bloqueo de impresión / Guardar PDF (solo se permite guardar como imagen) */
 @media print {
-  body {
+  html, body {
     background: #ffffff !important;
-    color: #000000 !important;
+    color: #2b1d14 !important;
     padding: 0 !important;
+    margin: 0 !important;
   }
-  .no-print,
-  .snow-layer,
-  .string-lights,
-  .envelope-intro,
-  .scene {
+  body > * {
     display: none !important;
   }
-  .main-stage {
-    padding: 0 !important;
-    max-width: 100% !important;
-  }
-  .letter-card {
-    display: block !important;
-    width: 100% !important;
-    box-shadow: none !important;
-    border-width: 2px !important;
-    margin: 0 auto !important;
-    page-break-inside: avoid;
+  body::after {
+    content: "Esta carta no se puede imprimir ni guardar como PDF. Usa la opción 'Guardar como imagen'.";
+    display: block;
+    text-align: center;
+    font-family: var(--font-sans);
+    font-size: 16px;
+    padding: 64px 24px;
+    color: #2b1d14;
   }
 }
