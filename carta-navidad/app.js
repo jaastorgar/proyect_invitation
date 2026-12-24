@@ -30,7 +30,7 @@
       label: 'Carta Familiar Especial',
       badge: 'Carta Familiar • Navidad 2026',
       iconClass: 'fa-solid fa-tree',
-      salutationPrefix: 'Querido ',
+      salutationPrefix: 'Querida ',
       salutationSuffix: ',',
       defaultRecipient: 'Familia',
       defaultSender: 'Javier',
@@ -254,21 +254,7 @@
 
   function formatSalutation(catKey, recipient) {
     const cfg = CATEGORY_CONFIG[catKey] || CATEGORY_CONFIG.familia;
-    const clean = (recipient || cfg.defaultRecipient).trim();
-    if (catKey === 'familia') {
-      const lower = clean.toLowerCase();
-      if (/\s(y|e)\s|,/.test(lower)) {
-        return `Queridos ${clean},`;
-      }
-      if (/^(mamá|mama|abuela|tía|tia|hermana|prima|hija|sobrina|suegra|cuñada|madrina|familia)\b/.test(lower)) {
-        return `Querida ${clean},`;
-      }
-      if (/^(papá|papa|abuelo|tío|tio|hermano|primo|hijo|sobrino|suegro|cuñado|padrino)\b/.test(lower)) {
-        return `Querido ${clean},`;
-      }
-      return `Para ${clean},`;
-    }
-    return `${cfg.salutationPrefix}${clean}${cfg.salutationSuffix}`;
+    return (recipient || cfg.defaultRecipient).trim();
   }
 
   function renderTemplates(catKey) {
