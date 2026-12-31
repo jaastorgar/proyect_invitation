@@ -253,9 +253,35 @@
   function buildSnow() {
     const layer = document.getElementById('snowLayer');
     if (!layer || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    layer.innerHTML = '';
+    const fragment = document.createDocumentFragment();
+
+    if (isNyeModule) {
+      // Confeti dorado y destellos de Gala para Fin de Año
+      const palette = ['#f3c969', '#fff1c4', '#e5b85c', '#d8e3f8', '#f5d2a4'];
+      const count = window.innerWidth < 640 ? 24 : 40;
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('span');
+        const isDiamond = i % 3 === 0;
+        el.className = isDiamond ? 'nye-confetti is-diamond' : 'nye-confetti';
+        const size = isDiamond ? 6 + Math.random() * 5 : 5 + Math.random() * 4;
+        el.style.width = `${size}px`;
+        el.style.height = isDiamond ? `${size}px` : `${size * 2}px`;
+        el.style.background = palette[i % palette.length];
+        el.style.boxShadow = `0 0 8px ${palette[i % palette.length]}88`;
+        el.style.left = `${Math.random() * 100}%`;
+        el.style.animationDuration = `${7 + Math.random() * 10}s`;
+        el.style.animationDelay = `${Math.random() * -14}s`;
+        el.style.setProperty('--flake-opacity', (0.45 + Math.random() * 0.45).toFixed(2));
+        el.style.setProperty('--flake-drift', `${(Math.random() - 0.5) * 90}px`);
+        fragment.appendChild(el);
+      }
+      layer.appendChild(fragment);
+      return;
+    }
+
     const symbols = ['❄', '•', '·'];
     const count = window.innerWidth < 640 ? 20 : 32;
-    const fragment = document.createDocumentFragment();
     for (let i = 0; i < count; i++) {
       const el = document.createElement('span');
       el.className = 'snowflake';

@@ -79,22 +79,165 @@ body[data-category="pareja"] {
   --ink-muted: #784b59;
 }
 
-/* Tema: Fin de Año (Medianoche y Champán Dorado) */
+/* Tema: Fin de Año (Gala de Medianoche — Art Deco Oro y Champán) */
 body[data-category="fin_de_anio"] {
-  --bg-top: #070c1a;
-  --bg-mid: #13203f;
-  --bg-bottom: #0a1428;
-  --accent: #f2c96b;
-  --accent-soft: #ffebb0;
-  --seal: #b88928;
-  --seal-dark: #6e4f12;
-  --env-main: #a8b2c4;
-  --env-front: #dbe2ee;
-  --env-flap: #c4cede;
-  --paper: #fffdf6;
-  --paper-border: #d6aa4a;
-  --ink: #172033;
-  --ink-muted: #4f5c78;
+  --bg-top: #050811;
+  --bg-mid: #101933;
+  --bg-bottom: #080d1d;
+  --accent: #f3c969;
+  --accent-soft: #fff0c2;
+  --seal: #c9972e;
+  --seal-dark: #7a5410;
+  --env-main: #1b2847;
+  --env-front: #111b33;
+  --env-flap: #223257;
+  --paper: #fffdf7;
+  --paper-border: #cfa03b;
+  --ink: #121a2d;
+  --ink-muted: #4b5a78;
+  --card-glass: rgba(12, 19, 38, 0.72);
+  --card-glass-border: rgba(243, 201, 105, 0.34);
+  background:
+    radial-gradient(circle at 18% 12%, rgba(243, 201, 105, 0.16), transparent 38%),
+    radial-gradient(circle at 82% 10%, rgba(190, 210, 255, 0.12), transparent 36%),
+    radial-gradient(circle at 50% 65%, rgba(243, 201, 105, 0.08), transparent 48%),
+    linear-gradient(180deg, #050811 0%, #0d1630 50%, #060a16 100%);
+}
+
+/* Confeti dorado y destellos para Fin de Año */
+.nye-confetti {
+  position: absolute;
+  top: -16px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: confettiFall linear infinite;
+  will-change: transform;
+}
+
+.nye-confetti.is-diamond {
+  border-radius: 0;
+  transform: rotate(45deg);
+}
+
+@keyframes confettiFall {
+  0% {
+    transform: translate3d(0, -14px, 0) rotateZ(0deg) rotateY(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--flake-opacity, 0.85);
+  }
+  88% {
+    opacity: var(--flake-opacity, 0.85);
+  }
+  100% {
+    transform: translate3d(var(--flake-drift, 34px), 108vh, 0) rotateZ(540deg) rotateY(360deg);
+    opacity: 0;
+  }
+}
+
+/* Luces de Gala Doradas (sin rojo/verde de Navidad) */
+body[data-category="fin_de_anio"] .string-lights {
+  border-top-color: rgba(243, 201, 105, 0.32);
+}
+
+body[data-category="fin_de_anio"] .bulb {
+  background: #ffea9f;
+  box-shadow: 0 0 14px 4px rgba(243, 201, 105, 0.72);
+}
+
+body[data-category="fin_de_anio"] .bulb:nth-child(3n) {
+  background: #ffffff;
+  box-shadow: 0 0 14px 4px rgba(255, 255, 255, 0.6);
+}
+
+body[data-category="fin_de_anio"] .bulb:nth-child(3n + 1) {
+  background: #e5b85c;
+  box-shadow: 0 0 14px 4px rgba(229, 184, 92, 0.65);
+}
+
+body[data-category="fin_de_anio"] .bulb:nth-child(4n) {
+  background: #f5d8b8;
+  box-shadow: 0 0 12px 3px rgba(245, 216, 184, 0.6);
+}
+
+/* Sobre elegante azul medianoche + oro */
+body[data-category="fin_de_anio"] .envelope-back {
+  border: 1px solid rgba(243, 201, 105, 0.35);
+}
+
+body[data-category="fin_de_anio"] .envelope-front {
+  border: 1px solid rgba(243, 201, 105, 0.42);
+}
+
+body[data-category="fin_de_anio"] .env-label {
+  background: rgba(8, 13, 29, 0.88);
+  border: 1px solid rgba(243, 201, 105, 0.55);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+
+body[data-category="fin_de_anio"] .env-label-small,
+body[data-category="fin_de_anio"] .env-label-from {
+  color: rgba(255, 240, 194, 0.82);
+}
+
+body[data-category="fin_de_anio"] .env-label-name {
+  color: #fff3c7;
+}
+
+body[data-category="fin_de_anio"] .wax-seal {
+  background: radial-gradient(circle at 30% 25%, #ffe699 0%, #cfa03b 48%, #7a5410 100%);
+  color: #171206;
+  border: 3px solid rgba(255, 244, 206, 0.72);
+}
+
+/* Carta estilo Gala / Art Deco */
+body[data-category="fin_de_anio"] .letter-card {
+  border: 2px solid #cfa03b;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.62), 0 0 0 6px rgba(207, 160, 59, 0.14);
+}
+
+body[data-category="fin_de_anio"] .corner {
+  width: 34px;
+  height: 34px;
+  border-color: #cfa03b;
+  opacity: 0.95;
+}
+
+body[data-category="fin_de_anio"] .letter-badge {
+  background: #101933;
+  color: #ffea9f;
+  border: 1px solid #cfa03b;
+}
+
+body[data-category="fin_de_anio"] .letter-salutation {
+  color: #101933;
+}
+
+body[data-category="fin_de_anio"] .letter-stamp {
+  background: #101933;
+  color: #ffea9f;
+  border: 2px solid #cfa03b;
+  opacity: 0.92;
+}
+
+body[data-category="fin_de_anio"] .dash-card,
+body[data-category="fin_de_anio"] .creator-card {
+  border-color: rgba(243, 201, 105, 0.36);
+  box-shadow: 0 28px 58px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 240, 194, 0.14);
+}
+
+body[data-category="fin_de_anio"] .dash-metric {
+  background: linear-gradient(180deg, rgba(243, 201, 105, 0.09), rgba(0, 0, 0, 0.32));
+  border-color: rgba(243, 201, 105, 0.28);
+}
+
+body[data-category="fin_de_anio"] .countdown-banner {
+  background: rgba(243, 201, 105, 0.12);
+  border: 1px solid rgba(243, 201, 105, 0.35);
+  color: #fff0c2;
+  padding: 6px 16px;
+  border-radius: 999px;
 }
 
 *, *::before, *::after {
@@ -1500,6 +1643,7 @@ body.is-shared-view .dashboard-view {
 /* Accesibilidad: reducir movimiento */
 @media (prefers-reduced-motion: reduce) {
   .snowflake,
+  .nye-confetti,
   .bulb,
   .wax-seal,
   .letter-card,
