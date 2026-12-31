@@ -3,6 +3,10 @@ from django.contrib import admin
 from django.utils.html import format_html, mark_safe
 from .models import Invitacion, RespuestaRSVP, ConfiguracionEvento, CartaNavidad, DeseoNavidad
 
+admin.site.site_header = 'Cartas de Fiestas | Admin'
+admin.site.site_title = 'Cartas Admin'
+admin.site.index_title = 'Gestión de Cartas y Deseos'
+
 @admin.register(ConfiguracionEvento)
 class ConfiguracionEventoAdmin(admin.ModelAdmin):
     list_display = ('titulo_evento', 'fecha', 'hora', 'lugar', 'organizador')

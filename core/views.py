@@ -16,9 +16,9 @@ MAX_MENSAJE_LENGTH = 500
 
 def home_view(request):
     """
-    Ruta raíz: redirige al panel de control (o al login si no está autenticado).
+    Ruta raíz: redirige al Dashboard de Cartas de Navidad / Fiestas.
     """
-    return redirect('dashboard')
+    return redirect('carta_navidad')
 
 
 def invitacion_view(request, token):

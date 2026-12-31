@@ -52,11 +52,6 @@
     {% endif %}
 
     <div class="topbar-actions">
-      {% if not is_shared_view %}
-      <a href="{% url 'dashboard' %}" class="icon-btn" title="Volver al Panel RSVP" aria-label="Volver al Panel RSVP">
-        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-      </a>
-      {% endif %}
       <button type="button" class="icon-btn" id="btnSound" aria-pressed="true" title="Activar o silenciar sonido">
         <i class="fa-solid fa-bell" aria-hidden="true"></i>
       </button>
@@ -262,7 +257,7 @@
       <div class="creator-card">
         <div class="creator-header">
           <h2>Personaliza tu carta de Navidad</h2>
-          <p>Elige el tipo de carta, escribe el nombre del destinatario y genera un enlace corto único igual al de las invitaciones.</p>
+          <p>Elige el tipo de carta, escribe el nombre del destinatario y genera un enlace corto único y privado listo para compartir.</p>
         </div>
 
         <form id="creatorForm" class="creator-form">
@@ -419,6 +414,24 @@
         <div class="dash-section">
           <div class="dash-section-head">
             <h3><i class="fa-solid fa-envelope-open-text" aria-hidden="true"></i> Mis cartas guardadas</h3>
+          </div>
+          <div class="dash-search-bar">
+            <div class="dash-search-wrap">
+              <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+              <input
+                type="search"
+                id="dashSearchInput"
+                class="dash-search-input"
+                placeholder="Buscar por destinatario, remitente o mensaje..."
+                aria-label="Buscar cartas guardadas"
+              />
+            </div>
+            <div class="dash-filter-row" id="dashFilterRow" role="group" aria-label="Filtrar por categoría">
+              <button type="button" class="dash-filter-pill is-active" data-filter="todas">Todas</button>
+              <button type="button" class="dash-filter-pill" data-filter="amigos">Amigos</button>
+              <button type="button" class="dash-filter-pill" data-filter="familia">Familia</button>
+              <button type="button" class="dash-filter-pill" data-filter="pareja">Pareja</button>
+            </div>
           </div>
           <div class="dash-list" id="savedLettersList"></div>
           <p class="dash-empty" id="savedLettersEmpty">

@@ -1,10 +1,12 @@
 (() => {
   'use strict';
 
+  const CURRENT_YEAR = new Date().getFullYear();
+
   const CATEGORY_CONFIG = {
     amigos: {
       label: 'Carta para Amigos',
-      badge: 'Carta para Amigos • Navidad 2026',
+      badge: `Carta para Amigos • Navidad ${CURRENT_YEAR}`,
       iconClass: 'fa-solid fa-champagne-glasses',
       salutationPrefix: '¡Hola, ',
       salutationSuffix: '!',
@@ -28,7 +30,7 @@
     },
     familia: {
       label: 'Carta Familiar Especial',
-      badge: 'Carta Familiar • Navidad 2026',
+      badge: `Carta Familiar • Navidad ${CURRENT_YEAR}`,
       iconClass: 'fa-solid fa-tree',
       salutationPrefix: 'Querida ',
       salutationSuffix: ',',
@@ -52,7 +54,7 @@
     },
     pareja: {
       label: 'Carta de Pareja',
-      badge: 'Carta de Pareja • Navidad 2026',
+      badge: `Carta de Pareja • Navidad ${CURRENT_YEAR}`,
       iconClass: 'fa-solid fa-heart',
       salutationPrefix: 'Mi amor, ',
       salutationSuffix: ':',
@@ -136,6 +138,12 @@
   const savedLettersEmpty = document.getElementById('savedLettersEmpty');
   const savedWishesList = document.getElementById('savedWishesList');
   const savedWishesEmpty = document.getElementById('savedWishesEmpty');
+  const dashSearchInput = document.getElementById('dashSearchInput');
+  const dashFilterRow = document.getElementById('dashFilterRow');
+
+  let cachedLetters = [];
+  let dashSearchQuery = '';
+  let dashCategoryFilter = 'todas';
 
   const wishDialog = document.getElementById('wishDialog');
   const btnCloseDialog = document.getElementById('btnCloseDialog');
@@ -474,35 +482,32 @@
     return btn;
   }
 
-  async function renderDashboard() {
+  function renderFilteredLetters() {
     if (!savedLettersList) return;
-    let letters = [];
-    let wishes = [];
-
-    if (hasBackend) {
-      try {
-        const resp = await fetch('/api/carta-navidad/');
-        if (resp.ok) {
-          const data = await resp.json();
-          letters = data.cartas || [];
-          wishes = data.deseos || [];
-        }
-      } catch {
-        showToast('No se pudo cargar el dashboard desde el servidor');
+    const query = dashSearchQuery.trim().toLowerCase();
+    const filtered = cachedLetters.filter((letter) => {
+      if (dashCategoryFilter !== 'todas' && letter.category !== dashCategoryFilter) {
+        return false;
       }
-    } else {
-      letters = loadLocal(LETTERS_STORAGE_KEY);
-      wishes = loadLocal(WISHES_STORAGE_KEY);
-    }
-
-    const usedCats = new Set(letters.map((l) => l.category));
-    dashMetricLetters.textContent = String(letters.length);
-    dashMetricWishes.textContent = String(wishes.length);
-    dashMetricCats.textContent = String(usedCats.size);
+      if (!query) return true;
+      const hay = `${letter.recipient || ''} ${letter.sender || ''} ${letter.message || ''}`.toLowerCase();
+      return hay.includes(query);
+    });
 
     savedLettersList.innerHTML = '';
-    savedLettersEmpty.hidden = letters.length > 0;
-    letters.forEach((letter) => {
+    if (savedLettersEmpty) {
+      if (cachedLetters.length === 0) {
+        savedLettersEmpty.innerHTML = 'Aún no has guardado cartas. Crea o edita una en <strong>Personalizar carta</strong> y pulsa <strong>Guardar en Dashboard</strong> (también se guardan al copiar el enlace o enviar por WhatsApp).';
+        savedLettersEmpty.hidden = false;
+      } else if (filtered.length === 0) {
+        savedLettersEmpty.textContent = 'No se encontraron cartas que coincidan con tu búsqueda o filtro.';
+        savedLettersEmpty.hidden = false;
+      } else {
+        savedLettersEmpty.hidden = true;
+      }
+    }
+
+    filtered.forEach((letter) => {
       const cfg = CATEGORY_CONFIG[letter.category] || CATEGORY_CONFIG.familia;
       const item = document.createElement('article');
       item.className = 'dash-item';
@@ -598,6 +603,36 @@
       item.append(top, preview, actions);
       savedLettersList.appendChild(item);
     });
+  }
+
+  async function renderDashboard() {
+    if (!savedLettersList) return;
+    let letters = [];
+    let wishes = [];
+
+    if (hasBackend) {
+      try {
+        const resp = await fetch('/api/carta-navidad/');
+        if (resp.ok) {
+          const data = await resp.json();
+          letters = data.cartas || [];
+          wishes = data.deseos || [];
+        }
+      } catch {
+        showToast('No se pudo cargar el dashboard desde el servidor');
+      }
+    } else {
+      letters = loadLocal(LETTERS_STORAGE_KEY);
+      wishes = loadLocal(WISHES_STORAGE_KEY);
+    }
+
+    const usedCats = new Set(letters.map((l) => l.category));
+    dashMetricLetters.textContent = String(letters.length);
+    dashMetricWishes.textContent = String(wishes.length);
+    dashMetricCats.textContent = String(usedCats.size);
+
+    cachedLetters = letters;
+    renderFilteredLetters();
 
     savedWishesList.innerHTML = '';
     savedWishesEmpty.hidden = wishes.length > 0;
@@ -698,6 +733,25 @@
   if (btnModeCreator) btnModeCreator.addEventListener('click', () => setMode('creator'));
   if (btnModeDashboard) btnModeDashboard.addEventListener('click', () => setMode('dashboard'));
   if (btnBackToDashboard) btnBackToDashboard.addEventListener('click', () => setMode('dashboard'));
+
+  if (dashSearchInput) {
+    dashSearchInput.addEventListener('input', () => {
+      dashSearchQuery = dashSearchInput.value || '';
+      renderFilteredLetters();
+    });
+  }
+
+  if (dashFilterRow) {
+    dashFilterRow.addEventListener('click', (e) => {
+      const pill = e.target.closest('.dash-filter-pill');
+      if (!pill) return;
+      dashCategoryFilter = pill.dataset.filter || 'todas';
+      dashFilterRow.querySelectorAll('.dash-filter-pill').forEach((p) => {
+        p.classList.toggle('is-active', p === pill);
+      });
+      renderFilteredLetters();
+    });
+  }
 
   if (btnNewLetterFromDash) {
     btnNewLetterFromDash.addEventListener('click', () => {
