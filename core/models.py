@@ -159,6 +159,7 @@ class CartaNavidad(models.Model):
         ('amigos', 'Amigos'),
         ('familia', 'Familia'),
         ('pareja', 'Pareja'),
+        ('fin_de_anio', 'Fin de Año'),
     ]
 
     token = models.UUIDField(

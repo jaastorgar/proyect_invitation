@@ -391,7 +391,7 @@ def carta_navidad_guardar_api(request):
     except json.JSONDecodeError:
         return JsonResponse({'error': 'JSON inválido'}, status=400)
 
-    valid_cats = {'amigos', 'familia', 'pareja'}
+    valid_cats = {'amigos', 'familia', 'pareja', 'fin_de_anio'}
     categoria = str(data.get('category', 'familia')).strip().lower()
     if categoria not in valid_cats:
         categoria = 'familia'

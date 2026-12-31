@@ -79,6 +79,24 @@ body[data-category="pareja"] {
   --ink-muted: #784b59;
 }
 
+/* Tema: Fin de Año (Medianoche y Champán Dorado) */
+body[data-category="fin_de_anio"] {
+  --bg-top: #070c1a;
+  --bg-mid: #13203f;
+  --bg-bottom: #0a1428;
+  --accent: #f2c96b;
+  --accent-soft: #ffebb0;
+  --seal: #b88928;
+  --seal-dark: #6e4f12;
+  --env-main: #a8b2c4;
+  --env-front: #dbe2ee;
+  --env-flap: #c4cede;
+  --paper: #fffdf6;
+  --paper-border: #d6aa4a;
+  --ink: #172033;
+  --ink-muted: #4f5c78;
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -726,11 +744,30 @@ body {
 }
 
 /* Escena decorativa: Árbol navideño con luces y regalos */
-.letter-xmas-scene {
+.letter-xmas-scene,
+.letter-nye-scene {
   display: flex;
   justify-content: center;
   margin-top: 22px;
   padding-top: 10px;
+}
+
+.letter-nye-scene {
+  display: none;
+}
+
+body[data-category="fin_de_anio"] .letter-xmas-scene {
+  display: none;
+}
+
+body[data-category="fin_de_anio"] .letter-nye-scene {
+  display: flex;
+}
+
+.nye-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: xmasTwinkle 2.4s ease-in-out infinite;
 }
 
 .xmas-svg {
@@ -1467,7 +1504,8 @@ body.is-shared-view .dashboard-view {
   .wax-seal,
   .letter-card,
   .xmas-star,
-  .xmas-light {
+  .xmas-light,
+  .nye-spark {
     animation: none !important;
   }
   .envelope-flap,

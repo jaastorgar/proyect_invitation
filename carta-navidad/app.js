@@ -2,6 +2,7 @@
   'use strict';
 
   const CURRENT_YEAR = new Date().getFullYear();
+  const NEXT_YEAR = CURRENT_YEAR + 1;
 
   const CATEGORY_CONFIG = {
     amigos: {
@@ -76,6 +77,30 @@
         },
       ],
     },
+    fin_de_anio: {
+      label: 'Carta de Fin de Año',
+      badge: `Carta de Fin de Año • ${CURRENT_YEAR} → ${NEXT_YEAR}`,
+      iconClass: 'fa-solid fa-wand-sparkles',
+      salutationPrefix: '',
+      salutationSuffix: '',
+      defaultRecipient: 'Alguien Especial',
+      defaultSender: 'Javier',
+      defaultClosing: `¡Feliz Año Nuevo ${NEXT_YEAR}!`,
+      templates: [
+        {
+          title: 'Cierre y gratitud',
+          text: `Antes de despedir el ${CURRENT_YEAR}, quería agradecerte de corazón por haber sido parte de este año. Cada conversación, apoyo y momento compartido sumó muchísimo. Te deseo un cierre de año tranquilo y un ${NEXT_YEAR} lleno de salud, paz y lindas sorpresas.`,
+        },
+        {
+          title: 'Nuevos comienzos',
+          text: `Que todo lo bueno del ${CURRENT_YEAR} se quede contigo y lo difícil se convierta en aprendizaje. Recibe este ${NEXT_YEAR} con energía renovada, sueños grandes y mucha fuerza para cumplir cada meta que te propongas. ¡Vamos por un gran año!`,
+        },
+        {
+          title: 'Brindis de medianoche',
+          text: `Al sonar las doce, levanto mi copa por ti, por tu felicidad y por todo lo increíble que está por venir en el ${NEXT_YEAR}. Gracias por caminar conmigo este año; que nunca nos falten motivos para reír, celebrar y volver a brindar juntos.`,
+        },
+      ],
+    },
   };
 
   // DOM
@@ -110,6 +135,10 @@
   const letterPostscript = document.getElementById('letterPostscript');
   const letterClosing = document.getElementById('letterClosing');
   const letterSignature = document.getElementById('letterSignature');
+  const letterStampDay = document.getElementById('letterStampDay');
+  const letterStampMonth = document.getElementById('letterStampMonth');
+  const peekText = document.getElementById('peekText');
+  const nyeYearLabel = document.getElementById('nyeYearLabel');
   const btnReplyWish = document.getElementById('btnReplyWish');
   const btnSaveImage = document.getElementById('btnSaveImage');
   const btnCloseLetter = document.getElementById('btnCloseLetter');
@@ -241,13 +270,33 @@
   function updateCountdown() {
     const now = new Date();
     const year = now.getFullYear();
+    if (state.category === 'fin_de_anio') {
+      const nye = new Date(year + 1, 0, 1, 0, 0, 0);
+      if (now.getMonth() === 0 && now.getDate() === 1) {
+        countdownBanner.textContent = `¡Feliz Año Nuevo ${year}!`;
+        return;
+      }
+      const diffMs = nye - now;
+      const days = Math.floor(diffMs / 86400000);
+      const hours = Math.floor((diffMs % 86400000) / 3600000);
+      const mins = Math.floor((diffMs % 3600000) / 60000);
+      if (days > 0) {
+        countdownBanner.textContent = `Faltan ${days} día${days === 1 ? '' : 's'} y ${hours} h para el ${year + 1}`;
+      } else if (hours > 0) {
+        countdownBanner.textContent = `Faltan ${hours} h y ${mins} min para recibir el ${year + 1}`;
+      } else {
+        countdownBanner.textContent = `¡Faltan solo ${Math.max(1, mins)} min para recibir el ${year + 1}!`;
+      }
+      return;
+    }
+
     const xmas = new Date(year, 11, 25, 0, 0, 0);
     if (now.getMonth() === 11 && now.getDate() === 25) {
       countdownBanner.textContent = '¡Hoy es Navidad! Que tengas un día inolvidable';
       return;
     }
     if (now > xmas) {
-      countdownBanner.textContent = 'Felices Fiestas y Próspero Año Nuevo';
+      countdownBanner.textContent = `Felices Fiestas y Próspero ${year + 1}`;
       return;
     }
     const diffMs = xmas - now;
@@ -292,8 +341,14 @@
     const message = state.message.trim() || cfg.templates[0].text;
     const postscript = state.postscript.trim();
 
+    const isNye = state.category === 'fin_de_anio';
     body.dataset.category = state.category;
-    document.title = `Carta de Navidad para ${recipient}`;
+    document.title = isNye ? `Carta de Fin de Año para ${recipient}` : `Carta de Navidad para ${recipient}`;
+    if (letterStampDay) letterStampDay.textContent = isNye ? '31' : '25';
+    if (letterStampMonth) letterStampMonth.textContent = 'DIC';
+    if (peekText) peekText.textContent = isNye ? `¡Feliz ${NEXT_YEAR}!` : '¡Feliz Navidad!';
+    if (nyeYearLabel) nyeYearLabel.textContent = String(NEXT_YEAR);
+    updateCountdown();
 
     if (categoryBar) {
       categoryBar.querySelectorAll('.cat-pill').forEach((pill) => {
@@ -578,7 +633,10 @@
         }),
         createActionBtn('fa-brands fa-whatsapp', 'WhatsApp', '', () => {
           const link = letter.url || '';
-          const text = `Hola ${letter.recipient}, te hice una carta personalizada de Navidad. Ábrela aquí:\n${link}`;
+          const isNye = letter.category === 'fin_de_anio';
+          const text = isNye
+            ? `Hola ${letter.recipient}, te hice una carta personalizada de Fin de Año. Ábrela aquí:\n${link}`
+            : `Hola ${letter.recipient}, te hice una carta personalizada de Navidad. Ábrela aquí:\n${link}`;
           window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
         }),
         createActionBtn('fa-solid fa-trash', 'Eliminar', 'dash-btn-danger', async () => {
@@ -863,8 +921,9 @@
           .replace(/[^a-z0-9]+/g, '-')
           .replace(/^-|-$/g, '') || 'navidad';
 
+        const filePrefix = state.category === 'fin_de_anio' ? 'carta-fin-de-anio' : 'carta-navidad';
         const link = document.createElement('a');
-        link.download = `carta-navidad-${safeName}.png`;
+        link.download = `${filePrefix}-${safeName}.png`;
         link.href = canvas.toDataURL('image/png');
         document.body.appendChild(link);
         link.click();
@@ -939,7 +998,10 @@
         const link = record.url;
         generatedUrl.value = link;
         shareBox.hidden = false;
-        const text = `Hola ${record.recipient}, te hice una carta personalizada de Navidad. Toca el sello para abrir tu sobre:\n${link}`;
+        const isNye = record.category === 'fin_de_anio';
+        const text = isNye
+          ? `Hola ${record.recipient}, te hice una carta personalizada de Fin de Año. Toca el sello para abrir tu sobre:\n${link}`
+          : `Hola ${record.recipient}, te hice una carta personalizada de Navidad. Toca el sello para abrir tu sobre:\n${link}`;
         window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
       } catch (err) {
         showToast(err.message || 'No se pudo generar el enlace para WhatsApp');
