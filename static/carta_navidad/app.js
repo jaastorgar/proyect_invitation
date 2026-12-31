@@ -766,7 +766,7 @@
     }
 
     const params = new URLSearchParams(window.location.search);
-    const tipo = params.get('tipo');
+    const tipo = params.get('tipo') || params.get('cat');
     const validCat = tipo && CATEGORY_CONFIG[tipo] ? tipo : 'familia';
     const cfg = CATEGORY_CONFIG[validCat];
     const hasShareParams = params.get('solo') === '1' || params.has('msg') || params.has('para');
@@ -777,6 +777,13 @@
     state.closing = params.get('cierre') || cfg.defaultClosing;
     state.message = params.get('msg') || cfg.templates[0].text;
     state.postscript = params.get('pd') || '';
+
+    if (params.get('cat') && CATEGORY_CONFIG[params.get('cat')] && dashFilterRow) {
+      dashCategoryFilter = params.get('cat');
+      dashFilterRow.querySelectorAll('.dash-filter-pill').forEach((p) => {
+        p.classList.toggle('is-active', p.dataset.filter === dashCategoryFilter);
+      });
+    }
 
     if (hasShareParams && !isSharedView) {
       body.classList.add('is-shared-view');

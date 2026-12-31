@@ -52,6 +52,11 @@
     {% endif %}
 
     <div class="topbar-actions">
+      {% if not is_shared_view %}
+      <a href="{% url 'home' %}" class="icon-btn" title="Volver al Panel Principal" aria-label="Volver al Panel Principal">
+        <i class="fa-solid fa-house" aria-hidden="true"></i>
+      </a>
+      {% endif %}
       <button type="button" class="icon-btn" id="btnSound" aria-pressed="true" title="Activar o silenciar sonido">
         <i class="fa-solid fa-bell" aria-hidden="true"></i>
       </button>

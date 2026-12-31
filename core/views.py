@@ -14,11 +14,30 @@ MAX_ACOMPANANTES = 1
 MAX_MENSAJE_LENGTH = 500
 
 
+@login_required(login_url='/admin/login/')
 def home_view(request):
     """
-    Ruta raíz: redirige al Dashboard de Cartas de Navidad / Fiestas.
+    Ruta raíz: Hub principal con tarjetas de acceso a Invitaciones y Cartas.
     """
-    return redirect('carta_navidad')
+    invitaciones = Invitacion.objects.all()
+    total_invitaciones = invitaciones.count()
+    invitaciones_confirmadas = invitaciones.filter(respuesta__estado='CONFIRMADO').count()
+    invitaciones_pendientes = total_invitaciones - invitaciones.filter(respuesta__isnull=False).count()
+
+    cartas = CartaNavidad.objects.all()
+    total_cartas_navidad = cartas.filter(categoria__in=['amigos', 'familia', 'pareja']).count()
+    total_cartas_fin_anio = cartas.filter(categoria='fin_de_anio').count()
+    total_deseos = DeseoNavidad.objects.count()
+
+    context = {
+        'total_invitaciones': total_invitaciones,
+        'invitaciones_confirmadas': invitaciones_confirmadas,
+        'invitaciones_pendientes': invitaciones_pendientes,
+        'total_cartas_navidad': total_cartas_navidad,
+        'total_cartas_fin_anio': total_cartas_fin_anio,
+        'total_deseos': total_deseos,
+    }
+    return render(request, 'hub.html', context)
 
 
 def invitacion_view(request, token):

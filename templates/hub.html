@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Principal | Invitaciones y Cartas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    :root {
+      --bg-top: #0c1222;
+      --bg-mid: #16213a;
+      --bg-bottom: #0b1919;
+      --gold: #e6b85c;
+      --gold-soft: #fae1a4;
+      --text: #f9f6ef;
+      --muted: rgba(249, 246, 239, 0.72);
+      --glass: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 232, 184, 0.18);
+      --radius: 20px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top center, var(--bg-mid), var(--bg-top) 58%, var(--bg-bottom));
+      padding-bottom: 56px;
+    }
+
+    .topbar {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--gold-soft);
+      letter-spacing: 0.01em;
+    }
+
+    .brand i { color: var(--gold); font-size: 1.2rem; }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--glass);
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: background 0.18s, border-color 0.18s;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: var(--gold);
+    }
+
+    .hub-container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 18px 20px 0;
+    }
+
+    .hub-header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .hub-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .hub-header h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(2.1rem, 4.5vw, 3.1rem);
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.1;
+      margin-bottom: 10px;
+    }
+
+    .hub-header p {
+      color: var(--muted);
+      font-size: 0.96rem;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+    }
+
+    .hub-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 26px;
+      border-radius: var(--radius);
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      text-decoration: none;
+      color: inherit;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.32);
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .hub-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--gold);
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .card-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .card-rsvp .card-icon {
+      background: rgba(217, 164, 65, 0.18);
+      color: #f5d380;
+    }
+
+    .card-xmas .card-icon {
+      background: rgba(180, 42, 54, 0.28);
+      color: #ffb3b8;
+    }
+
+    .card-nye .card-icon {
+      background: rgba(70, 118, 210, 0.25);
+      color: #cfe0ff;
+    }
+
+    .card-body h2 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.75rem;
+      color: var(--gold-soft);
+      margin-bottom: 6px;
+    }
+
+    .card-body p {
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .card-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: auto;
+      padding-top: 8px;
+    }
+
+    .stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .stat-chip i { color: var(--gold); }
+
+    .card-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--gold-soft);
+    }
+
+    .card-cta i {
+      transition: transform 0.2s ease;
+    }
+
+    .hub-card:hover .card-cta i {
+      transform: translateX(4px);
+    }
+
+    .hub-footer {
+      margin-top: 32px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .hub-footer strong {
+      color: var(--gold-soft);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <i class="fa-solid fa-star" aria-hidden="true"></i>
+      <span>Panel Principal</span>
+    </div>
+    <a href="/admin/" class="nav-btn">
+      <i class="fa-solid fa-gear" aria-hidden="true"></i> Django Admin
+    </a>
+  </header>
+
+  <main class="hub-container">
+    <section class="hub-header">
+      <p class="hub-eyebrow">
+        <i class="fa-solid fa-layer-group" aria-hidden="true"></i> Tus proyectos
+      </p>
+      <h1>Invitaciones y Cartas</h1>
+      <p>Elige el módulo que quieres administrar. Cada uno mantiene sus enlaces únicos privados para compartir.</p>
+    </section>
+
+    <section class="cards-grid" aria-label="Módulos disponibles">
+      <!-- Card 1: Invitaciones RSVP -->
+      <a href="{% url 'dashboard' %}" class="hub-card card-rsvp">
+        <div class="card-icon" aria-hidden="true">
+          <i class="fa-solid fa-envelope-open-text"></i>
+        </div>
+        <div class="card-body">
+          <h2>Invitaciones RSVP</h2>
+          <p>Administra las invitaciones de tu evento, confirma asistencia, acompañantes y enlaces únicos.</p>
+        </div>
+        <div class="card-stats">
+          <span class="stat-chip"><i class="fa-solid fa-users"></i> {{ total_invitaciones }} invitaciones</span>
+          <span class="stat-chip"><i class="fa-solid fa-check"></i> {{ invitaciones_confirmadas }} confirmados</span>
+          <span class="stat-chip"><i class="fa-solid fa-hourglass-half"></i> {{ invitaciones_pendientes }} pendientes</span>
+        </div>
+        <div class="card-cta">
+          <span>Abrir Dashboard RSVP</span>
+          <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+        </div>
+      </a>
+
+      <!-- Card 2: Cartas de Navidad -->
+      <a href="{% url 'carta_navidad' %}" class="hub-card card-xmas">
+        <div class="card-icon" aria-hidden="true">
+          <i class="fa-solid fa-tree"></i>
+        </div>
+        <div class="card-body">
+          <h2>Cartas de Navidad</h2>
+          <p>Crea cartas personalizadas para amigos, familia o pareja con sobre interactivo, árbol navideño y link único.</p>
+        </div>
+        <div class="card-stats">
+          <span class="stat-chip"><i class="fa-solid fa-envelope"></i> {{ total_cartas_navidad }} cartas</span>
+          <span class="stat-chip"><i class="fa-solid fa-gift"></i> {{ total_deseos }} deseos</span>
+        </div>
+        <div class="card-cta">
+          <span>Abrir Cartas de Navidad</span>
+          <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+        </div>
+      </a>
+
+      <!-- Card 3: Cartas de Fin de Año -->
+      <a href="{% url 'carta_navidad' %}?cat=fin_de_anio" class="hub-card card-nye">
+        <div class="card-icon" aria-hidden="true">
+          <i class="fa-solid fa-wand-sparkles"></i>
+        </div>
+        <div class="card-body">
+          <h2>Cartas de Fin de Año</h2>
+          <p>Envía mensajes de cierre de año y buenos deseos con tema medianoche dorado, copas y cuenta regresiva.</p>
+        </div>
+        <div class="card-stats">
+          <span class="stat-chip"><i class="fa-solid fa-envelope"></i> {{ total_cartas_fin_anio }} cartas</span>
+          <span class="stat-chip"><i class="fa-solid fa-clock"></i> Edición Medianoche</span>
+        </div>
+        <div class="card-cta">
+          <span>Abrir Fin de Año</span>
+          <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+        </div>
+      </a>
+    </section>
+
+    <p class="hub-footer">
+      <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+      Los enlaces compartidos (<code>/invitacion/&lt;token&gt;/</code> y <code>/carta-navidad/&lt;token&gt;/</code>) son públicos solo para el destinatario; este panel requiere inicio de sesión.
+    </p>
+  </main>
+</body>
+</html>
