@@ -27,7 +27,8 @@ def home_view(request):
     cartas = CartaNavidad.objects.all()
     total_cartas_navidad = cartas.filter(categoria__in=['amigos', 'familia', 'pareja']).count()
     total_cartas_fin_anio = cartas.filter(categoria='fin_de_anio').count()
-    total_deseos = DeseoNavidad.objects.count()
+    total_deseos_navidad = DeseoNavidad.objects.filter(categoria__in=['amigos', 'familia', 'pareja']).count()
+    total_deseos_fin_anio = DeseoNavidad.objects.filter(categoria='fin_de_anio').count()
 
     context = {
         'total_invitaciones': total_invitaciones,
@@ -35,7 +36,8 @@ def home_view(request):
         'invitaciones_pendientes': invitaciones_pendientes,
         'total_cartas_navidad': total_cartas_navidad,
         'total_cartas_fin_anio': total_cartas_fin_anio,
-        'total_deseos': total_deseos,
+        'total_deseos_navidad': total_deseos_navidad,
+        'total_deseos_fin_anio': total_deseos_fin_anio,
     }
     return render(request, 'hub.html', context)
 
@@ -346,13 +348,17 @@ def _serialize_deseo(deseo):
     }
 
 
+NAVIDAD_CATEGORIES = ('amigos', 'familia', 'pareja')
+
+
 @login_required(login_url='/admin/login/')
 def carta_navidad_view(request):
     """
-    Vista protegida: Panel, editor y vista previa de Cartas de Navidad.
+    Vista protegida: Panel, editor y vista previa exclusivo de Cartas de Navidad.
     """
     context = {
         'is_shared_view': False,
+        'module': 'navidad',
         'carta_data': None,
         'carta_token': '',
     }
@@ -361,11 +367,12 @@ def carta_navidad_view(request):
 
 def carta_navidad_detalle_view(request, token):
     """
-    Vista pública: Muestra únicamente el sobre y la carta personalizada por token UUID.
+    Vista pública: Muestra únicamente el sobre y la carta de Navidad por token UUID.
     """
-    carta = get_object_or_404(CartaNavidad, token=token)
+    carta = get_object_or_404(CartaNavidad, token=token, categoria__in=NAVIDAD_CATEGORIES)
     context = {
         'is_shared_view': True,
+        'module': 'navidad',
         'carta_data': {
             'id': str(carta.token),
             'token': str(carta.token),
@@ -385,10 +392,10 @@ def carta_navidad_detalle_view(request, token):
 @login_required(login_url='/admin/login/')
 def carta_navidad_list_api(request):
     """
-    API protegida: Lista todas las cartas y deseos guardados en la base de datos.
+    API protegida: Lista únicamente cartas y deseos de Navidad.
     """
-    cartas = CartaNavidad.objects.all().order_by('-fecha_actualizacion')
-    deseos = DeseoNavidad.objects.select_related('carta').all().order_by('-fecha_creacion')
+    cartas = CartaNavidad.objects.filter(categoria__in=NAVIDAD_CATEGORIES).order_by('-fecha_actualizacion')
+    deseos = DeseoNavidad.objects.select_related('carta').filter(categoria__in=NAVIDAD_CATEGORIES).order_by('-fecha_creacion')
     return JsonResponse({
         'cartas': [_serialize_carta(c, request) for c in cartas],
         'deseos': [_serialize_deseo(d) for d in deseos],
@@ -410,9 +417,8 @@ def carta_navidad_guardar_api(request):
     except json.JSONDecodeError:
         return JsonResponse({'error': 'JSON inválido'}, status=400)
 
-    valid_cats = {'amigos', 'familia', 'pareja', 'fin_de_anio'}
     categoria = str(data.get('category', 'familia')).strip().lower()
-    if categoria not in valid_cats:
+    if categoria not in NAVIDAD_CATEGORIES:
         categoria = 'familia'
 
     destinatario = str(data.get('recipient', '')).strip()[:100]
@@ -431,7 +437,7 @@ def carta_navidad_guardar_api(request):
     carta = None
     if token:
         try:
-            carta = CartaNavidad.objects.filter(token=token).first()
+            carta = CartaNavidad.objects.filter(token=token, categoria__in=NAVIDAD_CATEGORIES).first()
         except Exception:
             carta = None
 
@@ -462,24 +468,24 @@ def carta_navidad_guardar_api(request):
 @login_required(login_url='/admin/login/')
 def carta_navidad_eliminar_api(request, token):
     """
-    API protegida: Elimina una carta guardada.
+    API protegida: Elimina una carta de Navidad guardada.
     """
     if request.method != 'POST':
         return JsonResponse({'error': 'Método no permitido'}, status=405)
 
-    carta = get_object_or_404(CartaNavidad, token=token)
+    carta = get_object_or_404(CartaNavidad, token=token, categoria__in=NAVIDAD_CATEGORIES)
     carta.delete()
     return JsonResponse({'status': 'ok'})
 
 
 def carta_navidad_deseo_api(request, token):
     """
-    API pública: Guarda el deseo de respuesta de un destinatario en la base de datos.
+    API pública: Guarda el deseo de respuesta de una carta de Navidad.
     """
     if request.method != 'POST':
         return JsonResponse({'error': 'Método no permitido'}, status=405)
 
-    carta = get_object_or_404(CartaNavidad, token=token)
+    carta = get_object_or_404(CartaNavidad, token=token, categoria__in=NAVIDAD_CATEGORIES)
     try:
         data = json.loads(request.body)
         if not isinstance(data, dict):
@@ -513,3 +519,158 @@ def carta_navidad_deseo_eliminar_api(request, deseo_id):
     deseo = get_object_or_404(DeseoNavidad, pk=deseo_id)
     deseo.delete()
     return JsonResponse({'status': 'ok'})
+
+
+# =============================================================================
+# MÓDULO INDEPENDIENTE: CARTAS DE FIN DE AÑO
+# =============================================================================
+@login_required(login_url='/admin/login/')
+def carta_fin_de_anio_view(request):
+    """
+    Vista protegida: Panel, editor y vista previa exclusivo de Cartas de Fin de Año.
+    """
+    context = {
+        'is_shared_view': False,
+        'module': 'fin_de_anio',
+        'carta_data': None,
+        'carta_token': '',
+    }
+    return render(request, 'carta_navidad/index.html', context)
+
+
+def carta_fin_de_anio_detalle_view(request, token):
+    """
+    Vista pública: Muestra únicamente el sobre y la carta de Fin de Año por token UUID.
+    """
+    carta = get_object_or_404(CartaNavidad, token=token, categoria='fin_de_anio')
+    context = {
+        'is_shared_view': True,
+        'module': 'fin_de_anio',
+        'carta_data': {
+            'id': str(carta.token),
+            'token': str(carta.token),
+            'category': carta.categoria,
+            'recipient': carta.destinatario,
+            'sender': carta.remitente,
+            'closing': carta.despedida,
+            'message': carta.mensaje,
+            'postscript': carta.posdata,
+            'url': carta.get_link_absoluto(request),
+        },
+        'carta_token': str(carta.token),
+    }
+    return render(request, 'carta_navidad/index.html', context)
+
+
+@login_required(login_url='/admin/login/')
+def carta_fin_de_anio_list_api(request):
+    """
+    API protegida: Lista únicamente cartas y deseos de Fin de Año.
+    """
+    cartas = CartaNavidad.objects.filter(categoria='fin_de_anio').order_by('-fecha_actualizacion')
+    deseos = DeseoNavidad.objects.select_related('carta').filter(categoria='fin_de_anio').order_by('-fecha_creacion')
+    return JsonResponse({
+        'cartas': [_serialize_carta(c, request) for c in cartas],
+        'deseos': [_serialize_deseo(d) for d in deseos],
+    })
+
+
+@login_required(login_url='/admin/login/')
+def carta_fin_de_anio_guardar_api(request):
+    """
+    API protegida: Crea o actualiza una carta de Fin de Año y devuelve su link corto UUID.
+    """
+    if request.method != 'POST':
+        return JsonResponse({'error': 'Método no permitido'}, status=405)
+
+    try:
+        data = json.loads(request.body)
+        if not isinstance(data, dict):
+            return JsonResponse({'error': 'Formato inválido'}, status=400)
+    except json.JSONDecodeError:
+        return JsonResponse({'error': 'JSON inválido'}, status=400)
+
+    destinatario = str(data.get('recipient', '')).strip()[:100]
+    remitente = str(data.get('sender', '')).strip()[:100]
+    despedida = str(data.get('closing', '')).strip()[:100]
+    mensaje = str(data.get('message', '')).strip()[:1500]
+    posdata = str(data.get('postscript', '')).strip()[:250]
+
+    if not destinatario or not remitente or not mensaje:
+        return JsonResponse(
+            {'error': 'Completa destinatario, remitente y mensaje.'},
+            status=400,
+        )
+
+    token = str(data.get('token') or data.get('id') or '').strip()
+    carta = None
+    if token:
+        try:
+            carta = CartaNavidad.objects.filter(token=token, categoria='fin_de_anio').first()
+        except Exception:
+            carta = None
+
+    if carta:
+        carta.destinatario = destinatario
+        carta.remitente = remitente
+        carta.despedida = despedida
+        carta.mensaje = mensaje
+        carta.posdata = posdata
+        carta.save()
+    else:
+        carta = CartaNavidad.objects.create(
+            categoria='fin_de_anio',
+            destinatario=destinatario,
+            remitente=remitente,
+            despedida=despedida,
+            mensaje=mensaje,
+            posdata=posdata,
+        )
+
+    return JsonResponse({
+        'status': 'ok',
+        'carta': _serialize_carta(carta, request),
+    })
+
+
+@login_required(login_url='/admin/login/')
+def carta_fin_de_anio_eliminar_api(request, token):
+    """
+    API protegida: Elimina una carta de Fin de Año guardada.
+    """
+    if request.method != 'POST':
+        return JsonResponse({'error': 'Método no permitido'}, status=405)
+
+    carta = get_object_or_404(CartaNavidad, token=token, categoria='fin_de_anio')
+    carta.delete()
+    return JsonResponse({'status': 'ok'})
+
+
+def carta_fin_de_anio_deseo_api(request, token):
+    """
+    API pública: Guarda el deseo de respuesta de una carta de Fin de Año.
+    """
+    if request.method != 'POST':
+        return JsonResponse({'error': 'Método no permitido'}, status=405)
+
+    carta = get_object_or_404(CartaNavidad, token=token, categoria='fin_de_anio')
+    try:
+        data = json.loads(request.body)
+        if not isinstance(data, dict):
+            return JsonResponse({'error': 'Formato inválido'}, status=400)
+    except json.JSONDecodeError:
+        return JsonResponse({'error': 'JSON inválido'}, status=400)
+
+    de = str(data.get('de', '')).strip()[:100]
+    deseo_texto = str(data.get('deseo', '')).strip()[:1000]
+    if not de or not deseo_texto:
+        return JsonResponse({'error': 'Escribe tu nombre y tu deseo.'}, status=400)
+
+    deseo = DeseoNavidad.objects.create(
+        carta=carta,
+        de=de,
+        para=carta.remitente,
+        categoria='fin_de_anio',
+        deseo=deseo_texto,
+    )
+    return JsonResponse({'status': 'ok', 'deseo': _serialize_deseo(deseo)})

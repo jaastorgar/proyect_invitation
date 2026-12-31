@@ -288,7 +288,7 @@
         </div>
         <div class="card-stats">
           <span class="stat-chip"><i class="fa-solid fa-envelope"></i> {{ total_cartas_navidad }} cartas</span>
-          <span class="stat-chip"><i class="fa-solid fa-gift"></i> {{ total_deseos }} deseos</span>
+          <span class="stat-chip"><i class="fa-solid fa-gift"></i> {{ total_deseos_navidad }} deseos</span>
         </div>
         <div class="card-cta">
           <span>Abrir Cartas de Navidad</span>
@@ -297,7 +297,7 @@
       </a>
 
       <!-- Card 3: Cartas de Fin de Año -->
-      <a href="{% url 'carta_navidad' %}?cat=fin_de_anio" class="hub-card card-nye">
+      <a href="{% url 'carta_fin_de_anio' %}" class="hub-card card-nye">
         <div class="card-icon" aria-hidden="true">
           <i class="fa-solid fa-wand-sparkles"></i>
         </div>
@@ -307,7 +307,7 @@
         </div>
         <div class="card-stats">
           <span class="stat-chip"><i class="fa-solid fa-envelope"></i> {{ total_cartas_fin_anio }} cartas</span>
-          <span class="stat-chip"><i class="fa-solid fa-clock"></i> Edición Medianoche</span>
+          <span class="stat-chip"><i class="fa-solid fa-gift"></i> {{ total_deseos_fin_anio }} deseos</span>
         </div>
         <div class="card-cta">
           <span>Abrir Fin de Año</span>
@@ -318,7 +318,7 @@
 
     <p class="hub-footer">
       <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
-      Los enlaces compartidos (<code>/invitacion/&lt;token&gt;/</code> y <code>/carta-navidad/&lt;token&gt;/</code>) son públicos solo para el destinatario; este panel requiere inicio de sesión.
+      Los enlaces compartidos (<code>/invitacion/&lt;token&gt;/</code>, <code>/carta-navidad/&lt;token&gt;/</code> y <code>/carta-fin-de-anio/&lt;token&gt;/</code>) son públicos solo para el destinatario; este panel requiere inicio de sesión.
     </p>
   </main>
 </body>

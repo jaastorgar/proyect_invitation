@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cartas de Navidad Personalizadas</title>
+  <title>{% if module == 'fin_de_anio' %}Cartas de Fin de Año{% else %}Cartas de Navidad Personalizadas{% endif %}</title>
   <meta name="description" content="Abre tu sobre y lee tu carta personalizada de Navidad para amigos, familia o pareja." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -13,7 +13,8 @@
   <link rel="stylesheet" href="{% static 'carta_navidad/styles.css' %}" />
 </head>
 <body
-  data-category="{{ carta_data.category|default:'familia' }}"
+  data-category="{{ carta_data.category|default:module|default:'familia' }}"
+  data-module="{{ module|default:'navidad' }}"
   data-shared-view="{% if is_shared_view %}true{% else %}false{% endif %}"
   data-carta-token="{{ carta_token|default:'' }}"
   data-csrf-token="{{ csrf_token }}"
@@ -39,8 +40,10 @@
   <!-- Barra superior de navegación -->
   <header class="topbar no-print">
     <div class="brand">
-      <span class="brand-icon" aria-hidden="true"><i class="fa-solid fa-star"></i></span>
-      <span>Cartas de Navidad</span>
+      <span class="brand-icon" aria-hidden="true">
+        <i class="fa-solid {% if module == 'fin_de_anio' %}fa-wand-sparkles{% else %}fa-star{% endif %}"></i>
+      </span>
+      <span>{% if module == 'fin_de_anio' %}Cartas de Fin de Año{% else %}Cartas de Navidad{% endif %}</span>
     </div>
 
     {% if not is_shared_view %}
@@ -328,19 +331,22 @@
     <section class="creator-view no-print" id="creatorView" hidden aria-label="Personalizador de carta">
       <div class="creator-card">
         <div class="creator-header">
-          <h2>Personaliza tu carta de Navidad</h2>
-          <p>Elige el tipo de carta, escribe el nombre del destinatario y genera un enlace corto único y privado listo para compartir.</p>
+          <h2>{% if module == 'fin_de_anio' %}Personaliza tu carta de Fin de Año{% else %}Personaliza tu carta de Navidad{% endif %}</h2>
+          <p>{% if module == 'fin_de_anio' %}Escribe el nombre del destinatario, elige una plantilla de año nuevo y genera un enlace único privado.{% else %}Elige el tipo de carta, escribe el nombre del destinatario y genera un enlace corto único y privado listo para compartir.{% endif %}</p>
         </div>
 
         <form id="creatorForm" class="creator-form">
           <div class="form-grid">
-            <div class="field">
+            <div class="field" {% if module == 'fin_de_anio' %}hidden{% endif %}>
               <label for="inputCategory">Tipo de carta</label>
               <select id="inputCategory" name="category">
+                {% if module == 'fin_de_anio' %}
+                <option value="fin_de_anio" selected>Carta de Fin de Año</option>
+                {% else %}
                 <option value="amigos">Carta para Amigos</option>
                 <option value="familia" selected>Carta Familiar</option>
                 <option value="pareja">Carta de Pareja</option>
-                <option value="fin_de_anio">Carta de Fin de Año</option>
+                {% endif %}
               </select>
             </div>
 
@@ -438,8 +444,8 @@
       <div class="dash-card">
         <div class="dash-header">
           <div>
-            <h2>Dashboard de Cartas</h2>
-            <p>Administra tus cartas guardadas, copia sus enlaces únicos y revisa los deseos recibidos.</p>
+            <h2>{% if module == 'fin_de_anio' %}Dashboard de Fin de Año{% else %}Dashboard de Cartas{% endif %}</h2>
+            <p>{% if module == 'fin_de_anio' %}Administra tus cartas de Fin de Año, copia sus enlaces únicos y revisa los deseos recibidos.{% else %}Administra tus cartas de Navidad guardadas, copia sus enlaces únicos y revisa los deseos recibidos.{% endif %}</p>
           </div>
           <button type="button" class="btn btn-primary" id="btnNewLetterFromDash">
             <i class="fa-solid fa-plus" aria-hidden="true"></i> Nueva carta
@@ -456,6 +462,7 @@
               <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Personalizar carta
             </button>
           </div>
+          {% if module != 'fin_de_anio' %}
           <div class="category-bar" id="categoryBar" aria-label="Tipo de carta">
             <button type="button" class="cat-pill" data-cat="amigos">
               <i class="fa-solid fa-champagne-glasses" aria-hidden="true"></i> Amigos
@@ -466,10 +473,8 @@
             <button type="button" class="cat-pill" data-cat="pareja">
               <i class="fa-solid fa-heart" aria-hidden="true"></i> Pareja
             </button>
-            <button type="button" class="cat-pill" data-cat="fin_de_anio">
-              <i class="fa-solid fa-wand-sparkles" aria-hidden="true"></i> Fin de Año
-            </button>
           </div>
+          {% endif %}
         </div>
 
         <div class="dash-metrics">
@@ -502,13 +507,14 @@
                 aria-label="Buscar cartas guardadas"
               />
             </div>
+            {% if module != 'fin_de_anio' %}
             <div class="dash-filter-row" id="dashFilterRow" role="group" aria-label="Filtrar por categoría">
               <button type="button" class="dash-filter-pill is-active" data-filter="todas">Todas</button>
               <button type="button" class="dash-filter-pill" data-filter="amigos">Amigos</button>
               <button type="button" class="dash-filter-pill" data-filter="familia">Familia</button>
               <button type="button" class="dash-filter-pill" data-filter="pareja">Pareja</button>
-              <button type="button" class="dash-filter-pill" data-filter="fin_de_anio">Fin de Año</button>
             </div>
+            {% endif %}
           </div>
           <div class="dash-list" id="savedLettersList"></div>
           <p class="dash-empty" id="savedLettersEmpty">
@@ -528,7 +534,11 @@
 
         <p class="dash-note">
           <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
-          Cada carta genera un enlace único privado (<code>/carta-navidad/&lt;token&gt;/</code>) que solo muestra el sobre y la carta al destinatario, sin acceso al editor ni al dashboard.
+          {% if module == 'fin_de_anio' %}
+          Cada carta de Fin de Año genera un enlace único privado (<code>/carta-fin-de-anio/&lt;token&gt;/</code>) que solo muestra el sobre y la carta al destinatario, sin acceso al editor ni al dashboard.
+          {% else %}
+          Cada carta de Navidad genera un enlace único privado (<code>/carta-navidad/&lt;token&gt;/</code>) que solo muestra el sobre y la carta al destinatario, sin acceso al editor ni al dashboard.
+          {% endif %}
         </p>
       </div>
     </section>

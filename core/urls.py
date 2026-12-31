@@ -17,4 +17,12 @@ urlpatterns = [
     path('api/carta-navidad/<uuid:token>/eliminar/', views.carta_navidad_eliminar_api, name='carta_navidad_eliminar_api'),
     path('api/carta-navidad/<uuid:token>/deseo/', views.carta_navidad_deseo_api, name='carta_navidad_deseo_api'),
     path('api/carta-navidad/deseo/<int:deseo_id>/eliminar/', views.carta_navidad_deseo_eliminar_api, name='carta_navidad_deseo_eliminar_api'),
+    # Módulo independiente: Cartas de Fin de Año
+    path('carta-fin-de-anio/', views.carta_fin_de_anio_view, name='carta_fin_de_anio'),
+    path('carta-fin-de-anio/<uuid:token>/', views.carta_fin_de_anio_detalle_view, name='carta_fin_de_anio_personalizada'),
+    path('api/carta-fin-de-anio/', views.carta_fin_de_anio_list_api, name='carta_fin_de_anio_list_api'),
+    path('api/carta-fin-de-anio/guardar/', views.carta_fin_de_anio_guardar_api, name='carta_fin_de_anio_guardar_api'),
+    path('api/carta-fin-de-anio/<uuid:token>/eliminar/', views.carta_fin_de_anio_eliminar_api, name='carta_fin_de_anio_eliminar_api'),
+    path('api/carta-fin-de-anio/<uuid:token>/deseo/', views.carta_fin_de_anio_deseo_api, name='carta_fin_de_anio_deseo_api'),
+    path('api/carta-fin-de-anio/deseo/<int:deseo_id>/eliminar/', views.carta_navidad_deseo_eliminar_api, name='carta_fin_de_anio_deseo_eliminar_api'),
 ]

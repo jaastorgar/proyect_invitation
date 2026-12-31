@@ -105,6 +105,10 @@
 
   // DOM
   const body = document.body;
+  const moduleMode = body.dataset.module || 'navidad';
+  const isNyeModule = moduleMode === 'fin_de_anio';
+  const defaultCategory = isNyeModule ? 'fin_de_anio' : 'familia';
+  const apiBase = isNyeModule ? '/api/carta-fin-de-anio' : '/api/carta-navidad';
   const isSharedView = body.dataset.sharedView === 'true';
   const csrfToken = body.dataset.csrfToken || '';
   const initialToken = body.dataset.cartaToken || '';
@@ -195,7 +199,7 @@
 
   const state = {
     token: initialToken || null,
-    category: 'familia',
+    category: defaultCategory,
     recipient: '',
     sender: '',
     closing: '',
@@ -495,7 +499,7 @@
     };
 
     if (hasBackend) {
-      const resp = await fetch('/api/carta-navidad/guardar/', {
+      const resp = await fetch(`${apiBase}/guardar/`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -641,7 +645,7 @@
         }),
         createActionBtn('fa-solid fa-trash', 'Eliminar', 'dash-btn-danger', async () => {
           if (hasBackend && letter.token) {
-            await fetch(`/api/carta-navidad/${letter.token}/eliminar/`, {
+            await fetch(`${apiBase}/${letter.token}/eliminar/`, {
               method: 'POST',
               headers: { 'X-CSRFToken': csrfToken },
             });
@@ -670,7 +674,7 @@
 
     if (hasBackend) {
       try {
-        const resp = await fetch('/api/carta-navidad/');
+        const resp = await fetch(`${apiBase}/`);
         if (resp.ok) {
           const data = await resp.json();
           letters = data.cartas || [];
@@ -725,7 +729,7 @@
       actions.append(
         createActionBtn('fa-solid fa-trash', 'Eliminar', 'dash-btn-danger', async () => {
           if (hasBackend && wish.id) {
-            await fetch(`/api/carta-navidad/deseo/${wish.id}/eliminar/`, {
+            await fetch(`${apiBase}/deseo/${wish.id}/eliminar/`, {
               method: 'POST',
               headers: { 'X-CSRFToken': csrfToken },
             });
@@ -766,8 +770,8 @@
     }
 
     const params = new URLSearchParams(window.location.search);
-    const tipo = params.get('tipo') || params.get('cat');
-    const validCat = tipo && CATEGORY_CONFIG[tipo] ? tipo : 'familia';
+    const tipo = isNyeModule ? 'fin_de_anio' : (params.get('tipo') || params.get('cat'));
+    const validCat = tipo && CATEGORY_CONFIG[tipo] ? tipo : defaultCategory;
     const cfg = CATEGORY_CONFIG[validCat];
     const hasShareParams = params.get('solo') === '1' || params.has('msg') || params.has('para');
 
@@ -1049,7 +1053,7 @@
     }
     if (hasBackend && state.token && !String(state.token).startsWith('local_')) {
       try {
-        const resp = await fetch(`/api/carta-navidad/${state.token}/deseo/`, {
+        const resp = await fetch(`${apiBase}/${state.token}/deseo/`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',

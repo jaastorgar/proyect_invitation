@@ -216,8 +216,9 @@ class CartaNavidad(models.Model):
         return f"Carta para {self.destinatario} ({self.get_categoria_display()})"
 
     def get_link_absoluto(self, request=None):
-        """Genera el link corto único de la carta."""
-        path = f'/carta-navidad/{self.token}/'
+        """Genera el link corto único de la carta según su módulo."""
+        base = 'carta-fin-de-anio' if self.categoria == 'fin_de_anio' else 'carta-navidad'
+        path = f'/{base}/{self.token}/'
         if request:
             return request.build_absolute_uri(path)
         return path
