@@ -187,6 +187,11 @@
   const wishName = document.getElementById('wishName');
   const wishText = document.getElementById('wishText');
   const wishSavedNote = document.getElementById('wishSavedNote');
+  const wishReadDialog = document.getElementById('wishReadDialog');
+  const wishReadMeta = document.getElementById('wishReadMeta');
+  const wishReadBody = document.getElementById('wishReadBody');
+  const btnCloseWishRead = document.getElementById('btnCloseWishRead');
+  const btnOkWishRead = document.getElementById('btnOkWishRead');
   const toast = document.getElementById('toast');
 
   const hasBackend = Boolean(csrfToken && window.location.protocol.startsWith('http'));
@@ -747,12 +752,23 @@
       top.append(title, meta);
 
       const preview = document.createElement('p');
-      preview.className = 'dash-preview';
+      preview.className = 'dash-wish-text';
       preview.textContent = wish.deseo;
 
       const actions = document.createElement('div');
       actions.className = 'dash-item-actions';
       actions.append(
+        createActionBtn('fa-solid fa-eye', 'Ver completo', '', () => {
+          if (!wishReadDialog) return;
+          const dateStr = formatDateShort(wish.fecha);
+          wishReadMeta.textContent = `De: ${wish.de} · Para: ${wish.para}${dateStr ? ` · ${dateStr}` : ''}`;
+          wishReadBody.textContent = wish.deseo;
+          if (typeof wishReadDialog.showModal === 'function') {
+            wishReadDialog.showModal();
+          } else {
+            wishReadDialog.setAttribute('open', '');
+          }
+        }),
         createActionBtn('fa-solid fa-trash', 'Eliminar', 'dash-btn-danger', async () => {
           if (hasBackend && wish.id) {
             await fetch(`${apiBase}/deseo/${wish.id}/eliminar/`, {
@@ -1069,6 +1085,17 @@
 
   btnCloseDialog.addEventListener('click', closeWishDialog);
   btnCancelWish.addEventListener('click', closeWishDialog);
+
+  function closeWishReadDialog() {
+    if (!wishReadDialog) return;
+    if (typeof wishReadDialog.close === 'function') {
+      wishReadDialog.close();
+    } else {
+      wishReadDialog.removeAttribute('open');
+    }
+  }
+  if (btnCloseWishRead) btnCloseWishRead.addEventListener('click', closeWishReadDialog);
+  if (btnOkWishRead) btnOkWishRead.addEventListener('click', closeWishReadDialog);
 
   btnSaveWish.addEventListener('click', async () => {
     const name = wishName.value.trim();

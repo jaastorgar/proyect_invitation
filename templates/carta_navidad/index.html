@@ -578,6 +578,23 @@
     </form>
   </dialog>
 
+  <!-- Diálogo para leer deseo completo -->
+  <dialog class="wish-dialog no-print" id="wishReadDialog" aria-labelledby="wishReadTitle">
+    <div class="wish-form">
+      <div class="wish-header">
+        <h3 id="wishReadTitle"><i class="fa-solid fa-envelope-open-text" aria-hidden="true"></i> Deseo recibido</h3>
+        <button type="button" class="icon-btn-close" id="btnCloseWishRead" aria-label="Cerrar">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+      <p class="wish-read-meta" id="wishReadMeta"></p>
+      <div class="wish-read-body" id="wishReadBody"></div>
+      <div class="wish-actions">
+        <button type="button" class="btn btn-primary" id="btnOkWishRead">Cerrar</button>
+      </div>
+    </div>
+  </dialog>
+
   <!-- Toast de confirmación -->
   <div class="toast no-print" id="toast" role="status" aria-live="polite" hidden></div>
 
